@@ -67,8 +67,8 @@ assert(!buildGradle.includes('storePassword "'), "Gradle must not hardcode store
 assert(!buildGradle.includes('keyPassword "'), "Gradle must not hardcode keyPassword");
 assert(buildGradle.includes("signing.properties"), "Gradle must read local signing.properties");
 assert(buildGradle.includes("androidx.webkit:webkit:1.16.0"), "AndroidX WebKit dependency is missing");
-assert(buildGradle.includes("versionCode 7"), "versionCode must be incremented to 7");
-assert(buildGradle.includes('versionName "1.4.0"'), "versionName must be 1.4.0");
+assert(buildGradle.includes("versionCode 8"), "versionCode must be incremented to 8");
+assert(buildGradle.includes('versionName "1.4.1"'), "versionName must be 1.4.1");
 assert(gradleProperties.includes("android.useAndroidX=true"), "AndroidX must be enabled");
 assert(gitignore.includes("signing.properties"), "signing.properties must be ignored");
 assert(gitignore.includes("*.keystore"), "keystore files must be ignored");
