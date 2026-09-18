@@ -66,6 +66,49 @@ context.window.AndroidArenaMigration = null;
 vm.createContext(context);
 vm.runInContext(script.slice(0, startupIndex), context, { filename: "index.html" });
 
+const fallbackDileep = context.ROSTER_FALLBACK.find((player) => player.id === "dileep");
+assert(fallbackDileep, "fallback roster should include Dileep");
+assert.strictEqual(fallbackDileep.name, "Dileep", "Dileep display name should match the website");
+assert.strictEqual(fallbackDileep.cardTitle, "SEAM MAESTRO", "Dileep card title should match the website");
+assert.strictEqual(fallbackDileep.xp, 0, "fallback Dileep should not carry fake XP");
+assert.deepStrictEqual(JSON.parse(JSON.stringify(fallbackDileep.stats)), {
+  matches: 0,
+  runs: 0,
+  wickets: 0,
+  catches: 0,
+  runOuts: 0,
+  hatTricks: 0,
+});
+assert.strictEqual(
+  context.ROSTER_FALLBACK.filter((player) => player.id === "dileep").length,
+  1,
+  "fallback roster must contain exactly one Dileep entry"
+);
+
+localStore.set("gla_roster", JSON.stringify([
+  { id: "a", name: "A", stats: {}, ratings: {} },
+  { id: "a", name: "A DUPLICATE", stats: {}, ratings: {} },
+]));
+localStore.set("gla_matches", JSON.stringify([]));
+localStore.set("gla_active", "null");
+localStore.set("gla_settings", JSON.stringify({
+  server: "https://www.gullylegends.eu",
+  adminId: "existing-admin",
+  accessToken: "",
+  refreshToken: "",
+  rosterSyncedAt: "2026-09-17T12:00:00.000Z",
+}));
+context.load();
+assert.strictEqual(
+  context.roster.filter((player) => player.id === "a").length,
+  1,
+  "cached roster merge should de-duplicate existing stable player IDs"
+);
+assert(context.roster.some((player) => player.id === "dileep"), "cached roster merge should add missing permanent Dileep fallback");
+assert.strictEqual(context.settings.adminId, "existing-admin", "roster merge must not reset settings");
+assert.deepStrictEqual(context.matches, [], "roster merge must not reset saved matches");
+assert.strictEqual(context.active, null, "roster merge must not create or reset active scoring state");
+
 function roster(ids) {
   return ids.map((id) => ({ id, name: id.toUpperCase(), stats: {}, ratings: {} }));
 }
@@ -293,6 +336,123 @@ context.active.isDemo = true;
 assert.strictEqual(context.convertMatch({ ...syncReadyActive, isDemo: true }).isDemo, true, "demo state should remain in sync payload");
 assert.strictEqual(context.convertMatch({ ...syncReadyActive, isDemo: true }).matchDate, "2026-08-26", "demo sync payload should still carry explicit Match Date");
 context.active.isDemo = false;
+
+context.roster = roster(["a", "b", "c", "d", "x", "y", "z", "s", "dileep"]);
+context.prepareMatchSetup(null);
+context.setTeam("dileep", "A");
+assert.strictEqual(context.pickState.dileep, "A", "Dileep should be selectable for Team A");
+context.setTeam("dileep", "B");
+assert.strictEqual(context.pickState.dileep, "B", "Dileep should be selectable for Team B");
+context.setTeam("dileep", "S");
+assert.strictEqual(context.pickState.dileep, "S", "Dileep should be selectable as Shared Player");
+context.setTeam("dileep", "A");
+context.toggleHelper("dileep");
+assert.strictEqual(context.helperState.dileep, true, "Dileep should be selectable as Fielding Helper when assigned to a team");
+assert(context.setupSelectedIds().includes("dileep"), "match setup selected IDs should include stable ID dileep");
+const balanceRequestWithDileep = { playerIds: context.setupSelectedIds(), sharedPlayerId: null };
+assert(balanceRequestWithDileep.playerIds.includes("dileep"), "Balance Teams request can carry stable ID dileep");
+assert.deepStrictEqual(
+  Object.keys(balanceRequestWithDileep).sort(),
+  ["playerIds", "sharedPlayerId"],
+  "Balance Teams request shape remains player-ID only"
+);
+
+context.matches = [{
+  id: "previous-without-dileep",
+  finished: true,
+  isDemo: false,
+  completedAt: "2026-08-27T09:00:00.000Z",
+  matchDate: "2026-08-27",
+  overs: 6,
+  battingMode: "two_batter",
+  shared: null,
+  helpers: [],
+  teamA: { ids: ["a", "b"] },
+  teamB: { ids: ["x", "y"] },
+}];
+const previousWithoutDileep = context.previousSetupTemplate();
+assert(!previousWithoutDileep.a.includes("dileep"), "Use Previous Teams must not inject Dileep into old Team A");
+assert(!previousWithoutDileep.b.includes("dileep"), "Use Previous Teams must not inject Dileep into old Team B");
+assert.strictEqual(previousWithoutDileep.shared, null, "Use Previous Teams must not invent Dileep as Shared Player");
+
+const lateEligibleMatch = {
+  ...syncReadyActive,
+  shared: null,
+  helpers: [],
+  teamA: { name: "Team A", ids: ["a", "b"] },
+  teamB: { name: "Team B", ids: ["x", "y"] },
+  rosterTransitions: [{
+    inningsIndex: 0,
+    eventIndex: 0,
+    teamAPlayerIds: ["a", "b"],
+    teamBPlayerIds: ["x", "y"],
+    sharedPlayerId: null,
+    fieldingHelperIds: [],
+    appliedAt: "2026-08-26T10:00:00.000Z",
+  }],
+};
+context.active = lateEligibleMatch;
+assert(
+  context.lateCandidates().some((player) => player.id === "dileep"),
+  "Dileep should be eligible as a Late Player when in roster and not already participating"
+);
+
+const dileepTransitionMatch = {
+  ...syncReadyActive,
+  shared: null,
+  helpers: ["dileep"],
+  teamA: { name: "Team A", ids: ["a", "b", "dileep"] },
+  teamB: { name: "Team B", ids: ["x", "y"] },
+  rosterTransitions: [
+    {
+      inningsIndex: 0,
+      eventIndex: 0,
+      teamAPlayerIds: ["a", "b"],
+      teamBPlayerIds: ["x", "y"],
+      sharedPlayerId: null,
+      fieldingHelperIds: [],
+      appliedAt: "2026-08-26T10:00:00.000Z",
+    },
+    {
+      inningsIndex: 0,
+      eventIndex: 1,
+      teamAPlayerIds: ["a", "b", "dileep"],
+      teamBPlayerIds: ["x", "y"],
+      sharedPlayerId: null,
+      fieldingHelperIds: ["dileep"],
+      appliedAt: "2026-08-26T10:05:00.000Z",
+    },
+  ],
+};
+const dileepTransitionPayload = context.convertMatch(dileepTransitionMatch);
+assert(dileepTransitionPayload.teamAPlayerIds.includes("dileep"), "sync should preserve Dileep in Team A IDs");
+assert(dileepTransitionPayload.fieldingHelperIds.includes("dileep"), "sync should preserve Dileep as Fielding Helper");
+assert(
+  dileepTransitionPayload.rosterTransitions.some((snapshot) =>
+    snapshot.teamAPlayerIds.includes("dileep") && snapshot.fieldingHelperIds.includes("dileep")
+  ),
+  "sync rosterTransitions should preserve stable ID dileep"
+);
+
+const dileepSharedPayload = context.convertMatch({
+  ...syncReadyActive,
+  shared: "dileep",
+  helpers: [],
+  teamA: { name: "Team A", ids: ["a", "dileep"] },
+  teamB: { name: "Team B", ids: ["x", "dileep"] },
+  innings: [{ batting: "A", openers: { s: "dileep", ns: "a" }, events: [{ t: "bowler", id: "x" }] }],
+  rosterTransitions: [{
+    inningsIndex: 0,
+    eventIndex: 0,
+    teamAPlayerIds: ["a"],
+    teamBPlayerIds: ["x"],
+    sharedPlayerId: "dileep",
+    fieldingHelperIds: [],
+    appliedAt: "2026-08-26T10:00:00.000Z",
+  }],
+});
+assert.strictEqual(dileepSharedPayload.sharedPlayerId, "dileep", "sync should preserve Dileep as Shared Player");
+assert.strictEqual(JSON.stringify(dileepSharedPayload).includes("ratings"), false, "Dileep sync payload must not expose private ratings");
 
 function pomRecommendationMatch({ scorer = "a", shared = null, potm = null, isDemo = false } = {}) {
   const teamAIds = shared ? ["a", shared] : ["a", "b"];
