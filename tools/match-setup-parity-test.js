@@ -66,31 +66,64 @@ context.window.AndroidArenaMigration = null;
 vm.createContext(context);
 vm.runInContext(script.slice(0, startupIndex), context, { filename: "index.html" });
 
-const fallbackDileep = context.ROSTER_FALLBACK.find((player) => player.id === "dileep");
-assert(fallbackDileep, "fallback roster should include Dileep");
-assert.strictEqual(fallbackDileep.name, "Dileep", "Dileep display name should match the website");
-assert.strictEqual(fallbackDileep.cardTitle, "SEAM MAESTRO", "Dileep card title should match the website");
-assert.strictEqual(fallbackDileep.xp, 0, "fallback Dileep should not carry fake XP");
-assert.deepStrictEqual(JSON.parse(JSON.stringify(fallbackDileep.stats)), {
-  matches: 0,
-  runs: 0,
-  wickets: 0,
-  catches: 0,
-  runOuts: 0,
-  hatTricks: 0,
-});
-assert.strictEqual(
-  context.ROSTER_FALLBACK.filter((player) => player.id === "dileep").length,
-  1,
-  "fallback roster must contain exactly one Dileep entry"
-);
+const recentPermanentPlayers = [
+  ["dileep", "Dileep", "SEAM MAESTRO"],
+  ["player-slot-1", "ACE", "THE WILDCARD"],
+  ["player-slot-2", "BLAZE", "THE SPARK"],
+  ["player-slot-3", "MAVERICK", "THE CHALLENGER"],
+];
+assert.strictEqual(context.ROSTER_FALLBACK.length, 25, "fallback roster should include 25 permanent players");
+for (const [playerId, name, cardTitle] of recentPermanentPlayers) {
+  const fallbackPlayer = context.ROSTER_FALLBACK.find((player) => player.id === playerId);
+  assert(fallbackPlayer, `fallback roster should include ${playerId}`);
+  assert.strictEqual(fallbackPlayer.name, name, `${playerId} display name should match the website`);
+  assert.strictEqual(fallbackPlayer.cardTitle, cardTitle, `${playerId} card title should match the website`);
+  assert.strictEqual(fallbackPlayer.xp, 0, `${playerId} should not carry fake XP`);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(fallbackPlayer.stats)), {
+    matches: 0,
+    runs: 0,
+    wickets: 0,
+    catches: 0,
+    runOuts: 0,
+    hatTricks: 0,
+  });
+  assert.strictEqual(
+    context.ROSTER_FALLBACK.filter((player) => player.id === playerId).length,
+    1,
+    `fallback roster must contain exactly one ${playerId} entry`
+  );
+}
 
 localStore.set("gla_roster", JSON.stringify([
   { id: "a", name: "A", stats: {}, ratings: {} },
   { id: "a", name: "A DUPLICATE", stats: {}, ratings: {} },
+  { id: "player-slot-1", name: "Cached Ace", stats: {}, ratings: {} },
 ]));
-localStore.set("gla_matches", JSON.stringify([]));
-localStore.set("gla_active", "null");
+const preservedCachedMatches = [{
+  id: "saved-match",
+  offlineMatchId: "offline-saved-match",
+  syncVersion: 1,
+  syncState: "pending_review",
+  syncMsg: "Waiting for Admin review",
+  isDemo: false,
+  startedAt: "2026-09-17T12:00:00.000Z",
+  completedAt: "2026-09-17T13:00:00.000Z",
+  finished: true,
+  rules: { wide: true, nb: true },
+}];
+const preservedCachedActive = {
+  id: "active-match",
+  offlineMatchId: "offline-active-match",
+  syncVersion: 1,
+  syncState: "pending_sync",
+  isDemo: false,
+  startedAt: "2026-09-17T12:00:00.000Z",
+  matchDate: "2026-09-17",
+  finished: false,
+  rules: { wide: true, nb: true },
+};
+localStore.set("gla_matches", JSON.stringify(preservedCachedMatches));
+localStore.set("gla_active", JSON.stringify(preservedCachedActive));
 localStore.set("gla_settings", JSON.stringify({
   server: "https://www.gullylegends.eu",
   adminId: "existing-admin",
@@ -104,10 +137,25 @@ assert.strictEqual(
   1,
   "cached roster merge should de-duplicate existing stable player IDs"
 );
-assert(context.roster.some((player) => player.id === "dileep"), "cached roster merge should add missing permanent Dileep fallback");
+for (const [playerId] of recentPermanentPlayers) {
+  assert(
+    context.roster.some((player) => player.id === playerId),
+    `cached roster merge should include permanent ${playerId} fallback`
+  );
+  assert.strictEqual(
+    context.roster.filter((player) => player.id === playerId).length,
+    1,
+    `cached roster merge should not duplicate ${playerId}`
+  );
+}
+assert.strictEqual(
+  context.roster.find((player) => player.id === "player-slot-1").name,
+  "Cached Ace",
+  "cached roster merge must not rewrite already-present slot metadata"
+);
 assert.strictEqual(context.settings.adminId, "existing-admin", "roster merge must not reset settings");
-assert.deepStrictEqual(context.matches, [], "roster merge must not reset saved matches");
-assert.strictEqual(context.active, null, "roster merge must not create or reset active scoring state");
+assert.deepStrictEqual(JSON.parse(JSON.stringify(context.matches)), preservedCachedMatches, "roster merge must not reset saved matches");
+assert.deepStrictEqual(JSON.parse(JSON.stringify(context.active)), preservedCachedActive, "roster merge must not reset active scoring state");
 
 function roster(ids) {
   return ids.map((id) => ({ id, name: id.toUpperCase(), stats: {}, ratings: {} }));
@@ -337,28 +385,35 @@ assert.strictEqual(context.convertMatch({ ...syncReadyActive, isDemo: true }).is
 assert.strictEqual(context.convertMatch({ ...syncReadyActive, isDemo: true }).matchDate, "2026-08-26", "demo sync payload should still carry explicit Match Date");
 context.active.isDemo = false;
 
-context.roster = roster(["a", "b", "c", "d", "x", "y", "z", "s", "dileep"]);
+const reservedSlotIds = ["player-slot-1", "player-slot-2", "player-slot-3"];
+context.roster = roster(["a", "b", "c", "d", "x", "y", "z", "s", "dileep", ...reservedSlotIds]);
 context.prepareMatchSetup(null);
-context.setTeam("dileep", "A");
-assert.strictEqual(context.pickState.dileep, "A", "Dileep should be selectable for Team A");
-context.setTeam("dileep", "B");
-assert.strictEqual(context.pickState.dileep, "B", "Dileep should be selectable for Team B");
-context.setTeam("dileep", "S");
-assert.strictEqual(context.pickState.dileep, "S", "Dileep should be selectable as Shared Player");
-context.setTeam("dileep", "A");
-context.toggleHelper("dileep");
-assert.strictEqual(context.helperState.dileep, true, "Dileep should be selectable as Fielding Helper when assigned to a team");
-assert(context.setupSelectedIds().includes("dileep"), "match setup selected IDs should include stable ID dileep");
-const balanceRequestWithDileep = { playerIds: context.setupSelectedIds(), sharedPlayerId: null };
-assert(balanceRequestWithDileep.playerIds.includes("dileep"), "Balance Teams request can carry stable ID dileep");
+context.setTeam("player-slot-1", "A");
+assert.strictEqual(context.pickState["player-slot-1"], "A", "ACE should be selectable for Team A");
+context.setTeam("player-slot-2", "B");
+assert.strictEqual(context.pickState["player-slot-2"], "B", "BLAZE should be selectable for Team B");
+context.setTeam("player-slot-3", "P");
+assert.strictEqual(context.pickState["player-slot-3"], "P", "MAVERICK should be selectable as an ordinary participant");
+for (const playerId of reservedSlotIds) {
+  context.setTeam(playerId, "S");
+  assert.strictEqual(context.pickState[playerId], "S", `${playerId} should be selectable as Shared Player`);
+  context.setTeam(playerId, "A");
+  context.toggleHelper(playerId);
+  assert.strictEqual(context.helperState[playerId], true, `${playerId} should be selectable as Fielding Helper when assigned to a team`);
+  context.toggleHelper(playerId);
+  assert.strictEqual(!!context.helperState[playerId], false, `${playerId} Fielding Helper state should remain normal toggle state`);
+}
+assert(reservedSlotIds.every((playerId) => context.setupSelectedIds().includes(playerId)), "match setup selected IDs should include stable reserved slot IDs");
+const balanceRequestWithReservedSlots = { playerIds: context.setupSelectedIds(), sharedPlayerId: null };
+assert(reservedSlotIds.every((playerId) => balanceRequestWithReservedSlots.playerIds.includes(playerId)), "Balance Teams request can carry reserved stable IDs");
 assert.deepStrictEqual(
-  Object.keys(balanceRequestWithDileep).sort(),
+  Object.keys(balanceRequestWithReservedSlots).sort(),
   ["playerIds", "sharedPlayerId"],
   "Balance Teams request shape remains player-ID only"
 );
 
 context.matches = [{
-  id: "previous-without-dileep",
+  id: "previous-without-reserved-slots",
   finished: true,
   isDemo: false,
   completedAt: "2026-08-27T09:00:00.000Z",
@@ -370,10 +425,12 @@ context.matches = [{
   teamA: { ids: ["a", "b"] },
   teamB: { ids: ["x", "y"] },
 }];
-const previousWithoutDileep = context.previousSetupTemplate();
-assert(!previousWithoutDileep.a.includes("dileep"), "Use Previous Teams must not inject Dileep into old Team A");
-assert(!previousWithoutDileep.b.includes("dileep"), "Use Previous Teams must not inject Dileep into old Team B");
-assert.strictEqual(previousWithoutDileep.shared, null, "Use Previous Teams must not invent Dileep as Shared Player");
+const previousWithoutReservedSlots = context.previousSetupTemplate();
+for (const playerId of reservedSlotIds) {
+  assert(!previousWithoutReservedSlots.a.includes(playerId), `Use Previous Teams must not inject ${playerId} into old Team A`);
+  assert(!previousWithoutReservedSlots.b.includes(playerId), `Use Previous Teams must not inject ${playerId} into old Team B`);
+}
+assert.strictEqual(previousWithoutReservedSlots.shared, null, "Use Previous Teams must not invent reserved slots as Shared Player");
 
 const lateEligibleMatch = {
   ...syncReadyActive,
@@ -392,17 +449,25 @@ const lateEligibleMatch = {
   }],
 };
 context.active = lateEligibleMatch;
-assert(
-  context.lateCandidates().some((player) => player.id === "dileep"),
-  "Dileep should be eligible as a Late Player when in roster and not already participating"
-);
+const lateCandidateIds = context.lateCandidates().map((player) => player.id);
+assert(reservedSlotIds.every((playerId) => lateCandidateIds.includes(playerId)), "reserved slots should be eligible as Late Players when in roster and not already participating");
 
-const dileepTransitionMatch = {
+const reservedTransitionMatch = {
   ...syncReadyActive,
-  shared: null,
-  helpers: ["dileep"],
-  teamA: { name: "Team A", ids: ["a", "b", "dileep"] },
-  teamB: { name: "Team B", ids: ["x", "y"] },
+  shared: "player-slot-2",
+  helpers: ["player-slot-3"],
+  teamA: { name: "Team A", ids: ["a", "b", "player-slot-1", "player-slot-2"] },
+  teamB: { name: "Team B", ids: ["x", "y", "player-slot-2"] },
+  innings: [{
+    batting: "A",
+    openers: { s: "player-slot-1", ns: "a" },
+    events: [
+      { t: "bowler", id: "x" },
+      { t: "run", r: 1 },
+      { t: "bowler", id: "player-slot-2" },
+      { t: "wicket", kind: "caught", out: "player-slot-1", fielder: "player-slot-3" },
+    ],
+  }],
   rosterTransitions: [
     {
       inningsIndex: 0,
@@ -416,43 +481,29 @@ const dileepTransitionMatch = {
     {
       inningsIndex: 0,
       eventIndex: 1,
-      teamAPlayerIds: ["a", "b", "dileep"],
+      teamAPlayerIds: ["a", "b", "player-slot-1"],
       teamBPlayerIds: ["x", "y"],
-      sharedPlayerId: null,
-      fieldingHelperIds: ["dileep"],
+      sharedPlayerId: "player-slot-2",
+      fieldingHelperIds: ["player-slot-3"],
       appliedAt: "2026-08-26T10:05:00.000Z",
     },
   ],
 };
-const dileepTransitionPayload = context.convertMatch(dileepTransitionMatch);
-assert(dileepTransitionPayload.teamAPlayerIds.includes("dileep"), "sync should preserve Dileep in Team A IDs");
-assert(dileepTransitionPayload.fieldingHelperIds.includes("dileep"), "sync should preserve Dileep as Fielding Helper");
+const reservedTransitionPayload = context.convertMatch(reservedTransitionMatch);
+assert(reservedTransitionPayload.teamAPlayerIds.includes("player-slot-1"), "sync should preserve ACE in Team A IDs");
+assert.strictEqual(reservedTransitionPayload.sharedPlayerId, "player-slot-2", "sync should preserve BLAZE as Shared Player");
+assert(reservedTransitionPayload.fieldingHelperIds.includes("player-slot-3"), "sync should preserve MAVERICK as Fielding Helper");
 assert(
-  dileepTransitionPayload.rosterTransitions.some((snapshot) =>
-    snapshot.teamAPlayerIds.includes("dileep") && snapshot.fieldingHelperIds.includes("dileep")
+  reservedTransitionPayload.rosterTransitions.some((snapshot) =>
+    snapshot.teamAPlayerIds.includes("player-slot-1") &&
+    snapshot.sharedPlayerId === "player-slot-2" &&
+    snapshot.fieldingHelperIds.includes("player-slot-3")
   ),
-  "sync rosterTransitions should preserve stable ID dileep"
+  "sync rosterTransitions should preserve reserved stable IDs"
 );
-
-const dileepSharedPayload = context.convertMatch({
-  ...syncReadyActive,
-  shared: "dileep",
-  helpers: [],
-  teamA: { name: "Team A", ids: ["a", "dileep"] },
-  teamB: { name: "Team B", ids: ["x", "dileep"] },
-  innings: [{ batting: "A", openers: { s: "dileep", ns: "a" }, events: [{ t: "bowler", id: "x" }] }],
-  rosterTransitions: [{
-    inningsIndex: 0,
-    eventIndex: 0,
-    teamAPlayerIds: ["a"],
-    teamBPlayerIds: ["x"],
-    sharedPlayerId: "dileep",
-    fieldingHelperIds: [],
-    appliedAt: "2026-08-26T10:00:00.000Z",
-  }],
-});
-assert.strictEqual(dileepSharedPayload.sharedPlayerId, "dileep", "sync should preserve Dileep as Shared Player");
-assert.strictEqual(JSON.stringify(dileepSharedPayload).includes("ratings"), false, "Dileep sync payload must not expose private ratings");
+const reservedPayloadJson = JSON.stringify(reservedTransitionPayload);
+assert(reservedSlotIds.every((playerId) => reservedPayloadJson.includes(playerId)), "sync payload should preserve reserved stable IDs in future match data");
+assert.strictEqual(reservedPayloadJson.includes("ratings"), false, "reserved slot sync payload must not expose private ratings");
 
 function pomRecommendationMatch({ scorer = "a", shared = null, potm = null, isDemo = false } = {}) {
   const teamAIds = shared ? ["a", shared] : ["a", "b"];
