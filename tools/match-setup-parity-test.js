@@ -72,7 +72,7 @@ const recentPermanentPlayers = [
   ["player-slot-2", "BLAZE", "THE SPARK"],
   ["player-slot-3", "MAVERICK", "THE CHALLENGER"],
 ];
-assert.strictEqual(context.ROSTER_FALLBACK.length, 25, "fallback roster should include 25 permanent players");
+assert.strictEqual(context.ROSTER_FALLBACK.length, 26, "fallback roster should include 26 permanent players");
 for (const [playerId, name, cardTitle] of recentPermanentPlayers) {
   const fallbackPlayer = context.ROSTER_FALLBACK.find((player) => player.id === playerId);
   assert(fallbackPlayer, `fallback roster should include ${playerId}`);

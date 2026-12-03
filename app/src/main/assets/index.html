@@ -234,6 +234,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
     <div id="batLines"></div>
     <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px" class="row">
       <div class="grow"><span class="sub">Bowling:</span> <b id="bowlerLine"></b></div>
+      <button id="changeBowlerBtn" class="btn ghost sm" type="button" onclick="openChangeBowler()" style="display:none;min-height:44px">Change Bowler</button>
     </div>
   </div>
   <div class="card">
@@ -334,6 +335,7 @@ var ALLOW_SERVER_EDIT=false;
 var ROSTER_FALLBACK=[{"id":"aninda","name":"Aninda","cardTitle":"Rulebook Rambo","role":"Balanced All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"arunabha","name":"Arunabha","cardTitle":"Turbo Technician","role":"Pace All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"atripan","name":"Atripan","cardTitle":"Smiling Sniper","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"biplab","name":"Biplab","cardTitle":"Nerve Ninja","role":"Mystery-Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipanjan","name":"Dipanjan","cardTitle":"Cutter Commander","role":"Seam All-Rounder","accentColor":"#32c8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"gaurav","name":"Gaurav","cardTitle":"Slow Poison","role":"Spin All-Rounder","accentColor":"#1fe0ba","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"madhab","name":"Madhab","cardTitle":"Sweep Samurai","role":"Pace All-Rounder","accentColor":"#3f8cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"rohit","name":"Rohit","cardTitle":"Skidball Sheriff","role":"Fast-Bowling All-Rounder","accentColor":"#ff3636","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"soman","name":"Soman","cardTitle":"Apex Crusher","role":"Power All-Rounder","accentColor":"#52a8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"utpal","name":"Utpal","cardTitle":"Tempo Tactician","role":"Adaptive All-Rounder","accentColor":"#d858ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"jogindar","name":"Jogi","cardTitle":"Loopy Loyalist","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"badhan","name":"Badhan","cardTitle":"Quiet Quake","role":"Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"debraj","name":"Debraj","cardTitle":"Steady Sentinel","role":"Spin All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipayan","name":"Dipayan","cardTitle":"Dipayan the Destroyer","role":"Tactical All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dheeraj","name":"Dheeraj","cardTitle":"Surgical Chase Master","role":"Leg-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"saurav","name":"Saurav","cardTitle":"Zen Sixsmith","role":"Batting All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"naim","name":"Naeem","cardTitle":"Calm Cannon","role":"Power All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"chaitanya","name":"Chaitanya","cardTitle":"Steady Storm","role":"Utility All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"amrit","name":"Amrit","cardTitle":"Looper Legend","role":"Support-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"pritvi","name":"PritVi","cardTitle":"Precision Pacer","role":"Seam All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dileep","name":"Dileep","cardTitle":"SEAM MAESTRO","role":"SEAM ALL-ROUNDER","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"suprateem","name":"Suprateem","cardTitle":"Style Striker","role":"Batting All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}}];
 var RESERVED_SLOT_FALLBACK=[{"id":"player-slot-1","name":"ACE","cardTitle":"THE WILDCARD","role":"UTILITY ALL-ROUNDER","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"player-slot-2","name":"BLAZE","cardTitle":"THE SPARK","role":"UTILITY ALL-ROUNDER","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"player-slot-3","name":"MAVERICK","cardTitle":"THE CHALLENGER","role":"UTILITY ALL-ROUNDER","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}}];
 ROSTER_FALLBACK=ROSTER_FALLBACK.concat(RESERVED_SLOT_FALLBACK);
+ROSTER_FALLBACK.push({id:'chaitanya-2',name:'Chaitanya',cardTitle:'TRIPLE THREAT',role:'COMPLETE ALL-ROUNDER',accentColor:'#ffd21c'});
 var roster=[], matches=[], active=null, settings=null;
 function cloneRosterPlayer(p){
   return JSON.parse(JSON.stringify(p));
@@ -436,8 +438,10 @@ function save(){
   localStorage.setItem('gla_settings',JSON.stringify(settings));
 }
 function player(id){return roster.find(function(p){return p.id===id})}
-function pname(id){var p=player(id);return p?p.name:String(id)}
-function nameOf(m,id){var p=player(id);if(p)return p.name;return (m&&m.names&&m.names[id])||String(id)}
+function canonicalPlayerName(m,id){var p=player(id);return p?p.name:(m&&m.names&&m.names[id])||String(id)}
+function displayPlayerName(p){return p.id==='chaitanya-2'?'Chaitanya2':p.name}
+function nameOf(m,id){return displayPlayerName({id:id,name:canonicalPlayerName(m,id)})}
+function pname(id){return nameOf(null,id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function jid(id){return "'"+String(id).replace(/'/g,"\\'")+"'"}
 function teamOf(m,k){return k==='A'?m.teamA:m.teamB}
@@ -566,7 +570,7 @@ function replay(m,ix,target,collect){
     var ev=inn.events[i];
     if(ev.t==='bowler'){
       completeOver();
-      st.bowler=ev.id;ensureB(ev.id);st.needsBowler=false;
+      st.bowler=ev.id;st.needsBowler=false;
       cur={bowler:ev.id,bowlerEvIdx:i,balls:[],runs:0,legal:0,credited:0};
       st.thisOver=[];
       continue;
@@ -577,16 +581,20 @@ function replay(m,ix,target,collect){
     var legal=true,label='';
     var pre={s:st.striker,ns:st.nonStriker,b:st.bowler};
     var wkOut=null,wkNext=null,wkKind=null,wkFielder=null;
+    // A selected bowler has no figures until a delivery is scored.
     if(e.t==='run'){
+      ensureB(st.bowler);
       var r=e.r||0,b=st.batsmen[st.striker];
       if(b){b.runs+=r;b.balls++;b.didBat=true;if(r===4)b.fours++;if(r===6)b.sixes++}
       st.score+=r;st.bowlers[st.bowler].runs+=r;st.bowlers[st.bowler].balls++;
       cur.runs+=r;label=String(r);
       if(r%2===1)swap();
     }else if(e.t==='wide'){
+      ensureB(st.bowler);
       st.score+=1;st.extras+=1;st.bowlers[st.bowler].runs+=1;cur.runs+=1;
       label='Wd';legal=false;
     }else if(e.t==='nb'){
+      ensureB(st.bowler);
       var r2=e.r||0,b2=st.batsmen[st.striker];
       st.score+=1+r2;st.extras+=1;
       if(b2){b2.runs+=r2;b2.balls++;b2.didBat=true;if(r2===4)b2.fours++;if(r2===6)b2.sixes++}
@@ -597,6 +605,7 @@ function replay(m,ix,target,collect){
       var who=e.who||'striker';
       var outId=(who==='striker')?st.striker:st.nonStriker;
       if(outId==null||outId===-1||!st.batsmen[outId]){st.ignored++;continue}
+      ensureB(st.bowler);
       var ob=st.batsmen[outId];ob.out=true;ob.didBat=true;
       var completedRuns=(e.kind==='runout')?Math.max(0,parseInt(e.runs!=null?e.runs:e.completedRuns,10)||0):0;
       var credit=(e.kind!=='runout');
@@ -1075,23 +1084,25 @@ function resumeMatch(){
 function renderRoster(){
   var el=document.getElementById('rosterList');
   document.getElementById('rosterMeta').textContent=settings.rosterSyncedAt
-    ? 'Official squad · synced '+new Date(settings.rosterSyncedAt).toLocaleString()
+    ? 'Roster · last official refresh '+new Date(settings.rosterSyncedAt).toLocaleString()+' · may include built-in players'
     : 'Built-in emergency roster - log in and refresh to load the official squad, levels and ratings.';
-  var list=roster.slice().sort(function(a,b){return (b.xp||0)-(a.xp||0)||a.name.localeCompare(b.name)});
+  var list=roster.slice().sort(function(a,b){return (b.xp||0)-(a.xp||0)||displayPlayerName(a).localeCompare(displayPlayerName(b))});
   el.innerHTML=list.map(function(p){
-    var lv=levelFor(p.xp||0);
-    return '<div class="rosterrow" onclick="profile('+jid(p.id)+')"><div class="avatar">'+esc(p.name[0].toUpperCase())+'</div>'+
-    '<div class="grow"><div style="font-weight:600">'+esc(p.name)+'</div><div class="sub">'+esc(p.cardTitle||p.role||'')+'</div></div>'+
-    '<div style="text-align:right"><span class="lvl">L'+lv.lvl+'</span><div class="sub">'+(p.xp||0)+' XP</div></div></div>';
+    var name=displayPlayerName(p);
+    var progress=p.xp!=null?'<div style="text-align:right"><span class="lvl">L'+levelFor(p.xp).lvl+'</span><div class="sub">'+p.xp+' XP</div></div>':'';
+    return '<div class="rosterrow" onclick="profile('+jid(p.id)+')"><div class="avatar">'+esc(name[0].toUpperCase())+'</div>'+
+    '<div class="grow"><div style="font-weight:600">'+esc(name)+'</div><div class="sub">'+esc(p.cardTitle||p.role||'')+'</div></div>'+
+    progress+'</div>';
   }).join('');
 }
 function profile(id){
   var p=player(id);if(!p)return;
+  var h='<h3>'+esc(displayPlayerName(p))+'</h3>';
+  h+='<div class="sub" style="margin-bottom:8px">'+esc(p.cardTitle||'')+' · '+esc(p.role||'')+'</div>';
+  if(p.xp==null&&!p.stats){showModal(h+'<div class="sub">Career data unavailable.</div>');return}
   var lv=levelFor(p.xp||0);
   var st=p.stats||{matches:0,runs:0,wickets:0,catches:0,runOuts:0,hatTricks:0};
   var status=ratingStatus(st.matches);
-  var h='<h3>'+esc(p.name)+'</h3>';
-  h+='<div class="sub" style="margin-bottom:8px">'+esc(p.cardTitle||'')+' · '+esc(p.role||'')+'</div>';
   h+='<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="lvl" style="font-size:15px;padding:4px 10px">LEVEL '+lv.lvl+'</span><b style="color:var(--gold)">'+(p.xp||0)+' XP</b></div>';
   h+='<div class="sub">'+lv.cur+' / '+lv.need+' XP to Level '+(lv.lvl+1)+'</div>';
   h+='<div class="bar"><div style="width:'+Math.min(100,Math.round(lv.cur/lv.need*100))+'%"></div></div>';
@@ -1300,7 +1311,7 @@ function renderSetup(){
   var el=document.getElementById('teamPickList');
   el.innerHTML=roster.map(function(p){
     var s=pickState[p.id]||'';
-    return '<div class="rosterrow"><div class="grow" style="font-weight:600">'+esc(p.name)+'</div>'+
+    return '<div class="rosterrow"><div class="grow" style="font-weight:600">'+esc(displayPlayerName(p))+'</div>'+
     '<div class="seg" style="width:244px">'+
     '<button class="'+(s==='P'?'selP':'')+'" onclick="setTeam('+jid(p.id)+',\'P\')">IN</button>'+
     '<button class="'+(s==='A'?'sel':'')+'" onclick="setTeam('+jid(p.id)+',\'A\')">A</button>'+
@@ -1327,7 +1338,7 @@ function renderHelpers(){
   el.innerHTML=candidates.map(function(p){
     var on=!!helperState[p.id];
     return '<div class="helper" onclick="toggleHelper('+jid(p.id)+')"><div class="cbx '+(on?'on':'')+'">'+(on?'✓':'')+'</div>'+
-    '<div class="grow">'+esc(p.name)+' <span class="sub">(Team '+pickState[p.id]+')</span></div></div>';
+    '<div class="grow">'+esc(displayPlayerName(p))+' <span class="sub">(Team '+pickState[p.id]+')</span></div></div>';
   }).join('');
 }
 function toggleHelper(id){
@@ -1483,7 +1494,7 @@ function renderLatePlayerSelection(){
   if(!choices.length)h+='<div class="sub" style="margin-bottom:8px">Everyone in the roster is already in this match.</div>';
   choices.forEach(function(p){
     var on=!!lateSelected[p.id];
-    h+='<button class="pick" style="'+(on?'border-color:#22c55e;background:#153420':'')+'" onclick="toggleLatePlayer('+jid(p.id)+')">'+(on?'✓ ':'')+esc(p.name)+'</button>';
+    h+='<button class="pick" style="'+(on?'border-color:#22c55e;background:#153420':'')+'" onclick="toggleLatePlayer('+jid(p.id)+')">'+(on?'✓ ':'')+esc(displayPlayerName(p))+'</button>';
   });
   h+='<button class="btn" '+(selected.length?'':'disabled')+' onclick="continueLatePlayers()">Continue'+(selected.length?' · '+selected.length:'')+' →</button>';
   h+='<button class="pick" onclick="closeModal()">Cancel</button>';
@@ -1571,7 +1582,7 @@ function applyLatePlayers(){
     fieldingHelperIds:helpers.slice(),appliedAt:new Date().toISOString()
   });
   if(!active.names)active.names={};
-  latePlayerOrder.forEach(function(id){active.names[id]=nameOf(active,id)});
+  latePlayerOrder.forEach(function(id){active.names[id]=canonicalPlayerName(active,id)});
   markMatchChangedForSync(active);save();closeModal();
   if(active.stage==='break')renderBreak();else sync();
   alert('Players added. Score and match history preserved.');
@@ -1786,17 +1797,44 @@ function assignNext(id){
   }
   sync();
 }
-function bowlerModal(st){
-  var ids=(st.bowlingIds||[]).filter(function(id){return id!==st.striker&&id!==st.nonStriker&&id!==st.lastOverBowler});
-  var h='<h3>'+(st.balls===0?'Opening bowler':'Over complete — next bowler')+'</h3>';
+function eligibleLiveBowlers(st){
+  return st.bowlingIds.filter(function(id){return id!==st.striker&&id!==st.nonStriker&&id!==st.lastOverBowler});
+}
+function canChangeCurrentBowler(st){
+  if(!active||active.finished||active.stage!=='live'||st.closed||st.needsBowler||st.needsBatsman||st.thisOver.length)return false;
+  var last=curInn().events[curInn().events.length-1];
+  return !!last&&last.t==='bowler'&&last.id===st.bowler;
+}
+function openChangeBowler(){
+  if(!active||active.stage!=='live')return;
+  var st=curState();
+  if(canChangeCurrentBowler(st))bowlerModal(st,true);
+}
+function changeCurrentBowler(id){
+  if(!active||active.stage!=='live')return;
+  var st=curState();
+  if(!canChangeCurrentBowler(st)||eligibleLiveBowlers(st).indexOf(id)===-1)return;
+  closeModal();
+  if(id===st.bowler)return;
+  // Keep the marker at the same event index so roster boundaries and Undo still line up.
+  var events=curInn().events;
+  events[events.length-1].id=id;
+  sync();
+}
+function bowlerModal(st,changing){
+  var ids=eligibleLiveBowlers(st);
+  var h='<h3>'+(changing?'Change bowler':(st.balls===0?'Opening bowler':'Over complete — next bowler'))+'</h3>';
   if(st.lastOverBowler)h+='<div class="sub" style="margin-bottom:8px">'+esc(pname(st.lastOverBowler))+' can\'t bowl two overs in a row (website rule).</div>';
   if(!ids.length)h+='<div class="sub" style="margin-bottom:8px;color:var(--red)">No eligible bowler is available without repeating the previous over.</div>';
   ids.forEach(function(id){
     var f=st.bowlers[id];
     var note=f?(ov(f.balls)+' ov, '+f.runs+'r, '+f.wickets+'w'):'';
-    h+='<button class="pick" onclick="closeModal();pushEv({t:\'bowler\',id:'+jid(id)+'})">'+esc(pname(id))+' <span class="note">'+note+'</span></button>';
+    var selected=changing&&id===st.bowler;
+    var action=changing?'changeCurrentBowler('+jid(id)+')':'closeModal();pushEv({t:\'bowler\',id:'+jid(id)+'})';
+    h+='<button class="pick'+(selected?' rec':'')+'" onclick="'+action+'">'+esc(pname(id))+' <span class="note">'+(selected?'Current':note)+'</span></button>';
   });
-  showModal(h,false);
+  if(changing)h+='<button class="pick" onclick="closeModal()">Cancel</button>';
+  showModal(h,!!changing);
 }
 function endInnings(st){
   if(active.current===0){
@@ -1903,7 +1941,8 @@ function renderScore(st){
   if(st.nonStriker===null&&active.battingMode==='two_batter'&&st.wickets>0)h+='<div class="sub">Last one standing!</div>';
   document.getElementById('batLines').innerHTML=h;
   var bw=st.bowler!=null?st.bowlers[st.bowler]:null;
-  document.getElementById('bowlerLine').textContent=bw?(pname(st.bowler)+' '+ov(bw.balls)+'-'+bw.runs+'-'+bw.wickets):'—';
+  document.getElementById('bowlerLine').textContent=st.bowler!=null?(pname(st.bowler)+(bw?' '+ov(bw.balls)+'-'+bw.runs+'-'+bw.wickets:'')):'—';
+  document.getElementById('changeBowlerBtn').style.display=canChangeCurrentBowler(st)?'inline-block':'none';
   document.getElementById('thisOver').innerHTML=st.thisOver.map(function(x){
     var cls='';if(x==='4')cls='b4';if(x==='6')cls='b6';if(x.indexOf('W')===0)cls='bw';
     return '<div class="ball '+cls+'">'+x+'</div>';
@@ -2308,16 +2347,16 @@ function renderStats(){
   var tr=topBy(function(p){return p.stats.runs}),tw=topBy(function(p){return p.stats.wickets}),
       tc=topBy(function(p){return p.stats.catches}),tx=topBy(function(p){return p.xp||0});
   h+='<div class="leaderchips">';
-  h+='<div class="lchip"><div class="t">MOST RUNS</div><div class="v">'+esc(tr.name)+'</div><div class="sub">'+tr.stats.runs+' runs</div></div>';
-  h+='<div class="lchip"><div class="t">MOST WICKETS</div><div class="v">'+esc(tw.name)+'</div><div class="sub">'+tw.stats.wickets+' wickets</div></div>';
-  h+='<div class="lchip"><div class="t">MOST CATCHES</div><div class="v">'+esc(tc.name)+'</div><div class="sub">'+tc.stats.catches+' catches</div></div>';
-  h+='<div class="lchip"><div class="t">HIGHEST XP</div><div class="v">'+esc(tx.name)+'</div><div class="sub">'+(tx.xp||0)+' XP · Level '+levelFor(tx.xp||0).lvl+'</div></div>';
+  h+='<div class="lchip"><div class="t">MOST RUNS</div><div class="v">'+esc(displayPlayerName(tr))+'</div><div class="sub">'+tr.stats.runs+' runs</div></div>';
+  h+='<div class="lchip"><div class="t">MOST WICKETS</div><div class="v">'+esc(displayPlayerName(tw))+'</div><div class="sub">'+tw.stats.wickets+' wickets</div></div>';
+  h+='<div class="lchip"><div class="t">MOST CATCHES</div><div class="v">'+esc(displayPlayerName(tc))+'</div><div class="sub">'+tc.stats.catches+' catches</div></div>';
+  h+='<div class="lchip"><div class="t">HIGHEST XP</div><div class="v">'+esc(displayPlayerName(tx))+'</div><div class="sub">'+(tx.xp||0)+' XP · Level '+levelFor(tx.xp||0).lvl+'</div></div>';
   h+='</div>';
   list.sort(function(a,b){return (b.xp||0)-(a.xp||0)||b.stats.runs-a.stats.runs});
   h+='<div class="card"><div style="overflow-x:auto"><table><tr><th></th><th>Player</th><th class="r">Lvl</th><th class="r">XP</th><th class="r">M</th><th class="r">Runs</th><th class="r">Wkts</th><th class="r">Ct</th></tr>';
   list.forEach(function(p,i){
     var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
-    h+='<tr onclick="profile('+jid(p.id)+')"><td>'+medal+'</td><td><b>'+esc(p.name)+'</b></td><td class="r"><span class="lvl">L'+levelFor(p.xp||0).lvl+'</span></td><td class="r"><b>'+(p.xp||0)+'</b></td><td class="r">'+p.stats.matches+'</td><td class="r">'+p.stats.runs+'</td><td class="r">'+p.stats.wickets+'</td><td class="r">'+(p.stats.catches+p.stats.runOuts)+'</td></tr>';
+    h+='<tr onclick="profile('+jid(p.id)+')"><td>'+medal+'</td><td><b>'+esc(displayPlayerName(p))+'</b></td><td class="r"><span class="lvl">L'+levelFor(p.xp||0).lvl+'</span></td><td class="r"><b>'+(p.xp||0)+'</b></td><td class="r">'+p.stats.matches+'</td><td class="r">'+p.stats.runs+'</td><td class="r">'+p.stats.wickets+'</td><td class="r">'+(p.stats.catches+p.stats.runOuts)+'</td></tr>';
   });
   h+='</table></div><div class="sub" style="margin-top:6px">Monthly Beasts, Best SR/Economy and more live on the website 🌐</div></div>';
   el.innerHTML=h;
