@@ -155,13 +155,12 @@ function live(a, opts = {}) {
   a.ctx.sync();
 }
 
-test("venue setup defaults to Open Field, persists the selected Dome through reload and completion, and never rewrites legacy venues", () => {
+test("venue setup defaults to The Dome, persists it through reload and completion, and never rewrites legacy venues", () => {
   const a = app();
   const { ctx } = a;
   ctx.prepareMatchSetup(null);
-  assert.equal(a.el("venueInput").value, "open-field");
-  assert.match(html, /<option value="indoor-dome">The Dome<\/option>/);
-  a.el("venueInput").value = "indoor-dome";
+  assert.equal(a.el("venueInput").value, "indoor-dome");
+  assert.match(html, /<option value="indoor-dome" selected>The Dome<\/option>/);
   a.el("oversInput").value = "1";
   ctx.pickState = Object.fromEntries([...A.map((id) => [id, "A"]), ...B.map((id) => [id, "B"])]);
   ctx.setMode("single_batter");
@@ -170,6 +169,7 @@ test("venue setup defaults to Open Field, persists the selected Dome through rel
   const restored = app(a.storage);
   assert.equal(restored.ctx.active.venueId, "indoor-dome");
   assert.equal(restored.ctx.active.indoorScoringVersion, 1);
+  assert.equal(restored.ctx.active.syncState, "legacy_local");
   assert.equal(restored.ctx.active.stage, "toss");
   restored.ctx.beginInnings("A", 1);
   restored.ctx.openSel = { s: A[0], ns: null, bw: B[0] };
@@ -185,9 +185,11 @@ test("venue setup defaults to Open Field, persists the selected Dome through rel
   const saved = loaded.ctx.matches[0];
   assert.equal(saved.venueId, "indoor-dome");
   assert.equal(assertParity(loaded.ctx, saved).converted.indoorScoringVersion, 1);
-  assert.match(loaded.ctx.matchSummaryHTML(saved, false), /Local Dome estimate only/);
+  assert.equal(saved.syncState, "legacy_local");
+  assert.match(loaded.ctx.matchSummaryHTML(saved, false), /Dome sync is disabled in this build/);
+  assert.equal(loaded.ctx.pendingMatches().length, 0);
   loaded.ctx.prepareMatchSetup(loaded.ctx.previousSetupTemplate());
-  assert.equal(loaded.el("venueInput").value, "open-field", "previous teams do not reuse the previous venue");
+  assert.equal(loaded.el("venueInput").value, "indoor-dome");
   const legacy = { ...plain(saved), venue: "The Dome" };
   delete legacy.venueId;
   delete legacy.indoorScoringVersion;
@@ -197,43 +199,142 @@ test("venue setup defaults to Open Field, persists the selected Dome through rel
   assert.equal(legacy.venue, "The Dome");
 });
 
-test("Dome pads attach only explicitly confirmed boundaries and drops, retaining one event and legal-ball count", () => {
+test("explicit Open Field is retained on resume, but Previous Teams starts at The Dome", () => {
+  const a = app();
+  a.ctx.prepareMatchSetup(null);
+  a.el("venueInput").value = "open-field";
+  a.ctx.pickState = Object.fromEntries([...A.map((id) => [id, "A"]), ...B.map((id) => [id, "B"])]);
+  a.ctx.setupDone();
+  const restored = app(a.storage);
+  assert.equal(restored.ctx.active.venueId, "open-field");
+  assert.equal(restored.ctx.resumeMatch(), undefined);
+  assert.equal(restored.ctx.active.venueId, "open-field");
+  restored.ctx.matches = [{ ...restored.ctx.active, finished: true }];
+  const template = restored.ctx.previousSetupTemplate();
+  assert.ok(template);
+  restored.ctx.prepareMatchSetup(template);
+  assert.equal(restored.el("venueInput").value, "indoor-dome");
+  assert.equal(restored.ctx.matches[0].venueId, "open-field");
+});
+
+test("saved Dome matches never re-enter the queue on reload or editing", async () => {
+  const saved = { ...match(), syncState: "pending_sync", lastUploadedSyncVersion: 3 };
+  const storage = new Map([["gla_matches", JSON.stringify([saved])]]);
+  const { ctx } = app(storage);
+  const local = ctx.matches[0];
+  assert.equal(local.syncState, "legacy_local");
+  ctx.editingMatchId = local.id;
+  ctx.setPotm("chaitanya-2");
+  assert.equal(ctx.matches[0].syncState, "legacy_local");
+  assert.equal(ctx.matches[0].syncVersion, saved.lastUploadedSyncVersion + 1);
+  assert.deepEqual(plain(ctx.matches[0].innings), saved.innings);
+  assert.equal(await ctx.syncMatch(local), false);
+  assert.equal(ctx.pendingMatches().length, 0);
+});
+
+test("Dome upload is blocked before fetch, even through the raw app-sync client", async () => {
+  const { ctx } = app();
+  ctx.fetch = () => assert.fail("Dome data reached fetch");
+  for (const payload of [
+    { venueId: "indoor-dome" }, { venue: "The Dome" }, { indoorScoringVersion: 1 },
+  ]) {
+    const response = await ctx.api("/api/app-sync/match", payload, "test-only");
+    assert.equal(response.j.code, "dome_local_only");
+  }
+});
+
+test("manual sync uploads only Open Field and leaves a Dome record out of the queue", async () => {
+  const { ctx } = app();
+  const dome = { ...match(), syncState: "sync_failed" };
+  const outdoor = { ...match(), offlineMatchId: "apk-outdoor-test", venueId: "open-field",
+    venue: "Open Field", syncState: "pending_sync" };
+  delete outdoor.indoorScoringVersion;
+  ctx.matches = [dome, outdoor];
+  ctx.settings.accessToken = "test-only";
+  const requests = [];
+  ctx.fetch = async (url, opts) => {
+    requests.push({ url, opts });
+    return { status: 200, json: async () => ({ ok: true, importId: "fixture-import" }) };
+  };
+  assert.deepEqual(Array.from(ctx.pendingMatches()), [outdoor]);
+  ctx.syncAll(true);
+  await new Promise(setImmediate);
+  assert.equal(ctx.syncing, false);
+  assert.deepEqual(requests.map(({ url }) => url), ["/api/app-sync/match", "/api/app-sync/roster"]);
+  const payload = JSON.parse(requests[0].opts.body);
+  assert.equal(payload.offlineMatchId, outdoor.offlineMatchId);
+  assert.equal(payload.venueId, "open-field");
+  assert.equal(outdoor.syncState, "pending_review");
+  assert.equal(dome.syncState, "sync_failed");
+});
+
+test("Dome pads attach automatic boundary evidence and optional drops without adding deliveries", () => {
   const a = app();
   const { ctx } = a;
   live(a, { overs: 3 });
-  assert.equal(a.el("domeBoundaryBtn").getAttribute("aria-pressed"), "false");
+  assert.doesNotMatch(html, /Confirm boundary|toggleDomeBoundary/);
+  assert.equal(a.el("domeDropBtn").style.display, "block");
+  assert.equal(a.el("domeDropBtn").disabled, false);
   assert.equal(a.el("domeDropBtn").getAttribute("aria-pressed"), "false");
   ctx.openDomeDropPicker();
   assert.match(a.el("modal").innerHTML, /Arunabha/);
   assert.doesNotMatch(a.el("modal").innerHTML, /Dipanjan/);
   ctx.selectDomeDrop(B[1]);
   ctx.addRun(4);
-  assert.equal(ctx.curInn().events.at(-1).boundary, undefined);
+  assert.equal(ctx.curInn().events.at(-1).boundary, "four");
   for (const runs of [4, 6]) {
-    ctx.toggleDomeBoundary();
     ctx.selectDomeDrop(B[1]);
     ctx.addRun(runs);
     assert.equal(a.el("domeDropBtn").getAttribute("aria-pressed"), "false");
   }
   ctx.selectDomeDrop(B[1]); ctx.addRun(0);
   ctx.selectDomeDrop(B[1]); ctx.addRun(1);
-  ctx.selectDomeDrop(B[1]); ctx.toggleDomeBoundary(); ctx.pushEv({ t: "nb", r: 4 });
+  ctx.selectDomeDrop(B[1]); ctx.pushEv({ t: "nb", r: 4 });
   ctx.addWide();
   const scored = ctx.curState();
   assert.deepEqual([scored.score, scored.balls, scored.extras, scored.fielding[B[1]].drops], [21, 5, 2, 6]);
-  assert.deepEqual([scored.batsmen[A[0]].fours, scored.batsmen[A[0]].sixes, scored.batsmen[A[0]].balls], [2, 1, 6]);
+  assert.deepEqual([scored.batsmen[A[0]].fours, scored.batsmen[A[0]].sixes, scored.batsmen[A[0]].balls], [3, 1, 6]);
   const shipped = plain(ctx.convertMatch(ctx.active));
   assert.equal(shipped.inningsAEvents.length, 7);
-  assert.deepEqual(shipped.inningsAEvents.map((e) => e.boundary), [undefined, "four", "six", undefined, undefined, "four", undefined]);
+  assert.deepEqual(shipped.inningsAEvents.map((e) => e.boundary), ["four", "four", "six", undefined, undefined, "four", undefined]);
   assert.equal(shipped.inningsAEvents.at(-2).extraType, "no_ball");
   assert.equal(shipped.inningsAEvents.at(-2).legalDelivery, false);
   assert.equal(shipped.inningsAEvents.at(-1).fieldingEvents, undefined);
+  ctx.pushEv({ t: "nb", r: 0 });
+  assert.deepEqual(plain(ctx.convertMatch(ctx.active).inningsAEvents.at(-1)).batterRuns, 0);
+  assert.equal(ctx.convertMatch(ctx.active).inningsAEvents.at(-1).boundary, undefined);
+  ctx.undo();
   ctx.undo();
   ctx.undo();
   const reloaded = app(a.storage);
   assert.equal(reloaded.ctx.active.venueId, "indoor-dome");
   assert.equal(reloaded.ctx.curState().fielding[B[1]].drops, 5);
   assert.deepEqual(plain(reloaded.ctx.curInn().events.at(-1).fieldingEvents), drop(B[1]));
+});
+
+test("automatic Dome four and six yield 5 and 8 batting XP; Undo removes only the last boundary", () => {
+  const a = app();
+  const { ctx } = a;
+  live(a, { overs: 3 });
+  ctx.addRun(4);
+  assert.equal(ctx.computeXP(ctx.active).players[A[0]].bat, 5);
+  ctx.addRun(6);
+  let batter = ctx.computeXP(ctx.active).players[A[0]];
+  assert.deepEqual([batter.bat, batter.rawBattingPoints, batter.boundaryXP], [13, 13, 3]);
+  ctx.undo();
+  batter = ctx.computeXP(ctx.active).players[A[0]];
+  assert.deepEqual([batter.bat, batter.boundaryXP], [5, 1]);
+  assert.deepEqual(Array.from(ctx.convertMatch(ctx.active).inningsAEvents, (e) => e.boundary), ["four"]);
+});
+
+test("old Dome deliveries without boundary flags are not reclassified on reload or replay", () => {
+  const historical = match();
+  const storage = new Map([["gla_matches", JSON.stringify([historical])]]);
+  const { ctx } = app(storage);
+  const saved = ctx.matches[0];
+  assert.equal(saved.innings[0].events[1].boundary, undefined);
+  assert.equal(ctx.convertMatch(saved).inningsAEvents[0].boundary, undefined);
+  assert.equal(ctx.computeXP(saved).players[A[0]].boundaryXP, 0);
 });
 
 for (const [two, who, dropFielder] of [[true, "striker", B[1]], [true, "nonstriker", B[2]], [false, "striker", B[1]]]) {
@@ -401,7 +502,7 @@ test("late-player Dome eligibility survives multiple illegal events after the ov
   assert.deepEqual(plain(ctx.active.rosterTransitions.at(-1)), transition, "sync did not rewrite stored boundary");
 });
 
-test("Dome correction retains the eligible drop, clears incompatible boundary evidence, and never copies annotations to an insertion", () => {
+test("Dome corrections replace boundary evidence, retain eligible drops, and keep inserts separate", () => {
   const a = app();
   const { ctx } = a;
   const m = match({ first: [bowler(B[0]), run(4, { ts: date, boundary: "four", fieldingEvents: drop(B[1]) }), ...Array.from({ length: 5 }, () => run())] });
@@ -409,13 +510,10 @@ test("Dome correction retains the eligible drop, clears incompatible boundary ev
   ctx.matches = [m];
   ctx.editingMatchId = m.id;
   ctx.editBall(0, 1);
-  assert.match(a.el("modal").innerHTML, /Clear confirmed four/);
+  assert.doesNotMatch(a.el("modal").innerHTML, /Confirm genuine|Clear confirmed/);
   ctx.edApply(run(6));
   const corrected = m.innings[0].events[1];
-  assert.deepEqual(plain(corrected), { t: "run", r: 6, ts: date, fieldingEvents: drop(B[1]) });
-  ctx.editBall(0, 1);
-  ctx.edToggleDomeBoundary();
-  assert.equal(corrected.boundary, "six");
+  assert.deepEqual(plain(corrected), { t: "run", r: 6, ts: date, boundary: "six", fieldingEvents: drop(B[1]) });
   assert.equal(assertParity(ctx, m).preview.players[B[1]].rawFieldingPoints, -3);
   ctx.editBall(0, 1);
   ctx.edOpenDomeDrop();
@@ -423,10 +521,16 @@ test("Dome correction retains the eligible drop, clears incompatible boundary ev
   assert.deepEqual(plain(corrected.fieldingEvents), drop(B[2]));
   ctx.editBall(0, 1);
   ctx.edInsertBefore();
-  ctx.edApply(run(0));
+  ctx.edApply(run(4));
   assert.equal(m.innings[0].events[1].fieldingEvents, undefined);
-  assert.equal(m.innings[0].events[1].boundary, undefined);
+  assert.equal(m.innings[0].events[1].boundary, "four");
   assert.equal(m.innings[0].events[2].boundary, "six");
+  ctx.editBall(0, 1);
+  ctx.edApply(run(1));
+  assert.equal(m.innings[0].events[1].boundary, undefined);
+  ctx.editBall(0, 2);
+  ctx.edApply(run(0));
+  assert.equal(m.innings[0].events[2].boundary, undefined);
   ctx.editBall(0, 2);
   ctx.edDelete();
   assert.equal(m.innings[0].events.some((e) => e.fieldingEvents || e.boundary), false);
@@ -441,7 +545,6 @@ test("Dome can change a tentative bowler, locks on an annotated wide, and Undo r
   ctx.changeCurrentBowler(B[2]);
   assert.equal(ctx.curState().bowler, B[2]);
   assert.deepEqual(plain(ctx.curInn().events), [bowler(B[2])]);
-  ctx.toggleDomeBoundary();
   ctx.selectDomeDrop(B[1]);
   ctx.addWide();
   assert.equal(ctx.canChangeCurrentBowler(ctx.curState()), false);

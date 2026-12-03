@@ -30,9 +30,8 @@ h2{font-size:20px;margin-bottom:12px}
 .grow{flex:1}
 input[type=text],input[type=number],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px}
 .venue-select{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px}
-.delivery-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.delivery-controls .btn{min-height:44px}
-.delivery-controls .btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.btn.dome-drop{min-height:48px;border-color:var(--gold);color:var(--gold);font-size:16px}
+.btn.dome-drop[aria-pressed=true]{background:var(--gold);color:#241a00}
 label.fld{display:block;color:var(--dim);font-size:13px;margin:10px 0 5px}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .back{width:40px;height:40px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:20px;flex-shrink:0}
@@ -140,7 +139,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
   <button class="btn ghost" onclick="go('history')">📜 Match History</button>
   <button class="btn ghost" onclick="go('stats')">🏆 Hall of Legends</button>
   <button class="btn ghost" onclick="go('settings')">⚙️ Sync &amp; Settings</button>
-  <a class="btn ghost" href="https://www.gullylegends.eu" style="display:block">🌐 Open gullylegends.eu</a>
+  <a class="btn ghost" id="homeWebsiteLink" href="https://www.gullylegends.eu" style="display:block">🌐 Open gullylegends.eu</a>
 </div>
 
 <!-- ROSTER -->
@@ -160,8 +159,8 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
     <input type="date" id="matchDateInput" required>
     <label class="fld" for="venueInput">Venue</label>
     <select id="venueInput" class="venue-select">
+      <option value="indoor-dome" selected>The Dome</option>
       <option value="open-field">Open Field</option>
-      <option value="indoor-dome">The Dome</option>
     </select>
     <label class="fld">Team names</label>
     <div class="row">
@@ -176,15 +175,15 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
       <button onclick="setMode('single_batter')">One batter</button>
     </div>
     <div class="tgl" style="margin-top:10px"><span>Demo Test Match</span><div class="sw" id="demoMatchSw" onclick="setDemoMode(!demoModeSel)"></div></div>
-    <div class="sub" style="margin-top:6px">Demo matches can be uploaded for Admin review, but they do not become official finalised cricket records.</div>
+    <div class="sub" id="demoSetupNote" style="margin-top:6px">Demo matches can be uploaded for Admin review, but they do not become official finalised cricket records.</div>
   </div>
   <div class="card">
     <label class="fld" style="margin-top:0">Pick players — IN, A, B, or ⭐ Shared</label>
-    <div class="sub" style="margin-bottom:8px">Use IN for players available today, then Balance Teams or assign A/B manually. One shared player max for odd groups.</div>
+    <div class="sub" id="teamSetupNote" style="margin-bottom:8px">Use IN for players available today, then Balance Teams or assign A/B manually. One shared player max for odd groups.</div>
     <div id="setupNotice" class="notice" style="display:none"></div>
     <div id="sharedHint" class="sub" style="margin-bottom:8px"></div>
     <button class="btn gold" id="btnBalanceTeams" onclick="balanceTeamsFromSetup()">Balance Teams</button>
-    <div class="sub" style="margin-bottom:8px">Needs internet and Admin login. You can still build or edit teams manually.</div>
+    <div class="sub" id="balanceSetupNote" style="margin-bottom:8px">Needs internet and Admin login. You can still build or edit teams manually.</div>
     <div id="teamPickList"></div>
   </div>
   <div class="card">
@@ -249,10 +248,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
     <div class="balls" id="thisOver"></div>
   </div>
   <button id="latePlayersLiveBtn" class="btn gold" onclick="openLatePlayers()" style="display:none">＋ Add late players</button>
-  <div id="domeDeliveryControls" class="delivery-controls" style="display:none" aria-label="Next delivery details">
-    <button id="domeBoundaryBtn" class="btn ghost sm" type="button" aria-pressed="false" onclick="toggleDomeBoundary()">Confirm boundary</button>
-    <button id="domeDropBtn" class="btn ghost sm" type="button" aria-pressed="false" onclick="openDomeDropPicker()">Dropped catch</button>
-  </div>
+  <button id="domeDropBtn" class="btn ghost dome-drop" style="display:none" type="button" aria-pressed="false" onclick="openDomeDropPicker()">Dropped catch</button>
   <div class="padgrid">
     <button class="pad" onclick="addRun(0)">0</button>
     <button class="pad" onclick="addRun(1)">1</button>
@@ -301,7 +297,7 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
 <!-- MATCH EDITOR -->
 <div id="scr-editor" class="screen">
   <div class="top"><button class="back" onclick="goBack()">‹</button><h2 style="margin:0">✏️ Edit Match</h2></div>
-  <div class="sub" style="margin-bottom:10px">Tap any ball to change it. Edited matches re-upload to the website on next sync.</div>
+  <div class="sub" id="editorSyncNote" style="margin-bottom:10px">Tap any ball to change it. Edited matches re-upload to the website on next sync.</div>
   <div id="editorBody"></div>
 </div>
 
@@ -342,9 +338,13 @@ footer{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#3d4a66;fo
 
 /* ================= CONFIG & STORAGE ================= */
 var DEFAULT_SERVER='https://www.gullylegends.eu';
+var OFFLINE_QA=location.host==='appassets.androidplatform.net';
 var ALLOW_SERVER_EDIT=false;
 var DOME_SCORING_VERSION=1;
 function isDomeMatch(m){return !!m&&m.venueId==='indoor-dome'&&m.indoorScoringVersion===DOME_SCORING_VERSION}
+function isDomeLocalOnly(m){
+  return !!m&&(m.venueId==='indoor-dome'||m.venue==='The Dome'||m.indoorScoringVersion!=null);
+}
 var ROSTER_FALLBACK=[{"id":"aninda","name":"Aninda","cardTitle":"Rulebook Rambo","role":"Balanced All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"arunabha","name":"Arunabha","cardTitle":"Turbo Technician","role":"Pace All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"atripan","name":"Atripan","cardTitle":"Smiling Sniper","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"biplab","name":"Biplab","cardTitle":"Nerve Ninja","role":"Mystery-Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipanjan","name":"Dipanjan","cardTitle":"Cutter Commander","role":"Seam All-Rounder","accentColor":"#32c8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"gaurav","name":"Gaurav","cardTitle":"Slow Poison","role":"Spin All-Rounder","accentColor":"#1fe0ba","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"madhab","name":"Madhab","cardTitle":"Sweep Samurai","role":"Pace All-Rounder","accentColor":"#3f8cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"rohit","name":"Rohit","cardTitle":"Skidball Sheriff","role":"Fast-Bowling All-Rounder","accentColor":"#ff3636","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"soman","name":"Soman","cardTitle":"Apex Crusher","role":"Power All-Rounder","accentColor":"#52a8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"utpal","name":"Utpal","cardTitle":"Tempo Tactician","role":"Adaptive All-Rounder","accentColor":"#d858ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"jogindar","name":"Jogi","cardTitle":"Loopy Loyalist","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"badhan","name":"Badhan","cardTitle":"Quiet Quake","role":"Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"debraj","name":"Debraj","cardTitle":"Steady Sentinel","role":"Spin All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipayan","name":"Dipayan","cardTitle":"Dipayan the Destroyer","role":"Tactical All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dheeraj","name":"Dheeraj","cardTitle":"Surgical Chase Master","role":"Leg-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"saurav","name":"Saurav","cardTitle":"Zen Sixsmith","role":"Batting All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"naim","name":"Naeem","cardTitle":"Calm Cannon","role":"Power All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"chaitanya","name":"Chaitanya","cardTitle":"Steady Storm","role":"Utility All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"amrit","name":"Amrit","cardTitle":"Looper Legend","role":"Support-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"pritvi","name":"PritVi","cardTitle":"Precision Pacer","role":"Seam All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dileep","name":"Dileep","cardTitle":"SEAM MAESTRO","role":"SEAM ALL-ROUNDER","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"suprateem","name":"Suprateem","cardTitle":"Style Striker","role":"Batting All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}}];
 var RESERVED_SLOT_FALLBACK=[{"id":"player-slot-1","name":"ACE","cardTitle":"THE WILDCARD","role":"UTILITY ALL-ROUNDER","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"player-slot-2","name":"BLAZE","cardTitle":"THE SPARK","role":"UTILITY ALL-ROUNDER","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"player-slot-3","name":"MAVERICK","cardTitle":"THE CHALLENGER","role":"UTILITY ALL-ROUNDER","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}}];
 ROSTER_FALLBACK=ROSTER_FALLBACK.concat(RESERVED_SLOT_FALLBACK);
@@ -423,11 +423,18 @@ function migrateMatchShape(m,isActive){
   ensureRosterTransitions(m);
   m.syncState=normalizeSyncState(m.syncState,hadOfflineId,!!m.finished,!!isActive);
   if(!hadOfflineId&&m.finished&&!isActive)m.syncMsg='Legacy local match. Open and edit it if you deliberately want to upload a new review copy.';
+  if(isDomeLocalOnly(m))keepDomeLocal(m);
   return m;
+}
+function keepDomeLocal(m){
+  // v1.4.2 already understands this as a non-queued state.
+  m.syncState='legacy_local';
+  m.syncMsg='';
 }
 function markMatchChangedForSync(m){
   if(!m)return;
   if(m.lastUploadedSyncVersion&&m.syncVersion<=m.lastUploadedSyncVersion)m.syncVersion=m.lastUploadedSyncVersion+1;
+  if(isDomeLocalOnly(m)){keepDomeLocal(m);return}
   m.syncState='pending_sync';
   m.syncMsg='';
 }
@@ -973,6 +980,7 @@ function apiUrl(path){
   return settings.server+path;
 }
 function describeApiError(res,fallback){
+  if(res&&res.j&&(res.j.code==='offline_qa'||res.j.code==='dome_local_only'))return res.j.message;
   if(!res||res.status===0)return 'Network request failed. Check signal/Wi-Fi and try again.';
   if(res.status===401||res.status===403)return 'Admin ID or password was not accepted.';
   if(res.status===404)return 'Website API endpoint was not found. The app may need an update.';
@@ -980,6 +988,10 @@ function describeApiError(res,fallback){
   return (res.j&&res.j.message)||fallback||('Request failed with HTTP '+res.status);
 }
 function api(path,body,token){
+  if(OFFLINE_QA)return Promise.resolve({status:403,j:{ok:false,code:'offline_qa',message:'Sync is disabled in this QA build.'}});
+  if(path==='/api/app-sync/match'&&isDomeLocalOnly(body)){
+    return Promise.resolve({status:403,j:{ok:false,code:'dome_local_only',message:'Dome matches stay on this phone.'}});
+  }
   var opts={method:body?'POST':'GET',headers:{'Content-Type':'application/json'}};
   if(token)opts.headers['Authorization']='Bearer '+token;
   if(body)opts.body=JSON.stringify(body);
@@ -1023,6 +1035,7 @@ function fetchRoster(){
   }).catch(function(){return false});
 }
 function syncMatch(m){
+  if(OFFLINE_QA||isDomeLocalOnly(m))return Promise.resolve(false);
   var payload;
   try{payload=convertMatch(m)}catch(e){
     m.syncState='sync_failed';
@@ -1061,9 +1074,9 @@ function syncMatch(m){
   }
 }
 function pendingMatches(){
-  return matches.filter(function(m){return m.syncState==='pending_sync'||m.syncState==='sync_failed'});
+  return matches.filter(function(m){return !isDomeLocalOnly(m)&&(m.syncState==='pending_sync'||m.syncState==='sync_failed')});
 }function syncAll(manual){
-  if(syncing)return;
+  if(OFFLINE_QA||syncing)return;
   if(!settings.accessToken){
     if(manual)alert('Log in first — open Sync & Settings.');
     return;
@@ -1124,6 +1137,11 @@ function closeModal(){document.getElementById('modalWrap').classList.remove('on'
 /* ================= HOME ================= */
 function renderHome(){
   document.getElementById('btnResume').style.display=(active&&!active.finished)?'block':'none';
+  if(OFFLINE_QA){
+    document.getElementById('homeWebsiteLink').style.display='none';
+    document.getElementById('homeSyncLine').textContent='Offline QA - sync disabled';
+    return;
+  }
   var line='';
   var pending=pendingMatches().length;
   if(syncing)line='⇅ Syncing with gullylegends.eu…';
@@ -1143,7 +1161,7 @@ function resumeMatch(){
 /* ================= ROSTER (official) ================= */
 function renderRoster(){
   var el=document.getElementById('rosterList');
-  document.getElementById('rosterMeta').textContent=settings.rosterSyncedAt
+  document.getElementById('rosterMeta').textContent=OFFLINE_QA?'Built-in QA roster':settings.rosterSyncedAt
     ? 'Roster · last official refresh '+new Date(settings.rosterSyncedAt).toLocaleString()+' · may include built-in players'
     : 'Built-in emergency roster - log in and refresh to load the official squad, levels and ratings.';
   var list=roster.slice().sort(function(a,b){return (b.xp||0)-(a.xp||0)||displayPlayerName(a).localeCompare(displayPlayerName(b))});
@@ -1243,7 +1261,7 @@ function prepareMatchSetup(template){
   }
   document.getElementById('matchNameInput').value='Gully Match '+d.getDate()+'/'+(d.getMonth()+1);
   document.getElementById('matchDateInput').value=currentPragueMatchDate();
-  document.getElementById('venueInput').value='open-field';
+  document.getElementById('venueInput').value='indoor-dome';
   document.getElementById('teamAName').value='Team A';
   document.getElementById('teamBName').value='Team B';
   document.getElementById('oversInput').value=template?template.overs:6;
@@ -1368,6 +1386,12 @@ function renderSetup(){
   }
   var balanceBtn=document.getElementById('btnBalanceTeams');
   if(balanceBtn){balanceBtn.textContent=setupBalancedOnce?'Balance Again':'Balance Teams';balanceBtn.disabled=false}
+  if(OFFLINE_QA){
+    balanceBtn.style.display='none';
+    document.getElementById('balanceSetupNote').style.display='none';
+    document.getElementById('teamSetupNote').textContent='Assign Team A and Team B manually. One shared player max for odd groups.';
+    document.getElementById('demoSetupNote').textContent='All QA matches stay on this phone.';
+  }
   var el=document.getElementById('teamPickList');
   el.innerHTML=roster.map(function(p){
     var s=pickState[p.id]||'';
@@ -1422,7 +1446,7 @@ function setupDone(){
   if(!overs||overs<1||overs>50){alert('Overs must be between 1 and 50.');return}
   var matchDate=document.getElementById('matchDateInput').value.trim();
   if(!isIsoCalendarDate(matchDate)){alert('Pick a valid Match Date.');return}
-  var venueId=document.getElementById('venueInput').value==='indoor-dome'?'indoor-dome':'open-field';
+  var venueId=document.getElementById('venueInput').value==='open-field'?'open-field':'indoor-dome';
   var teamMembers={};A.concat(B).forEach(function(id){teamMembers[id]=1});
   var helpers=Object.keys(helperState).filter(function(id){return teamMembers[id]&&id!==shared});
   var namesnap={};roster.forEach(function(p){namesnap[p.id]=p.name});
@@ -1438,7 +1462,7 @@ function setupDone(){
     overs:overs,battingMode:battingModeSel,
     rules:{wide:true,nb:true},
     stage:'toss',innings:[],current:0,finished:false,result:'',potm:null,
-    syncState:'pending_sync',syncMsg:'',serverUpdatedAt:null,lastUploadedSyncVersion:0,names:namesnap,
+    syncState:venueId==='indoor-dome'?'legacy_local':'pending_sync',syncMsg:'',serverUpdatedAt:null,lastUploadedSyncVersion:0,names:namesnap,
     rosterTransitions:[{
       inningsIndex:0,eventIndex:0,teamAPlayerIds:A.slice(),teamBPlayerIds:B.slice(),
       sharedPlayerId:shared,fieldingHelperIds:helpers.slice(),appliedAt:now
@@ -1651,11 +1675,16 @@ function applyLatePlayers(){
   if(active.stage==='break')renderBreak();else sync();
   alert('Players added. Score and match history preserved.');
 }
-var domeDelivery={boundary:false,dropFielderId:null};
-function resetDomeDelivery(){domeDelivery={boundary:false,dropFielderId:null}}
+var domeDropFielderId=null;
+function resetDomeDelivery(){domeDropFielderId=null}
 function domeBoundaryFor(ev){
   if(ev.t!=='run'&&ev.t!=='nb')return null;
   return ev.r===4?'four':ev.r===6?'six':null;
+}
+function setDomeBoundary(ev){
+  var boundary=domeBoundaryFor(ev);
+  if(boundary)ev.boundary=boundary;
+  else delete ev.boundary;
 }
 function domeDropId(ev,st){
   if(!Array.isArray(ev.fieldingEvents)||ev.fieldingEvents.length!==1)return null;
@@ -1668,22 +1697,13 @@ function setDomeDrop(ev,id){
   else delete ev.fieldingEvents;
 }
 function canAnnotateNextDomeBall(st){return !st.closed&&!st.needsBowler&&!st.needsBatsman}
-function renderDomeDeliveryControls(st){
-  var controls=document.getElementById('domeDeliveryControls');
-  controls.style.display=isDomeMatch(active)&&canAnnotateNextDomeBall(st)?'flex':'none';
-  if(controls.style.display==='none')return;
-  var boundary=document.getElementById('domeBoundaryBtn'),drop=document.getElementById('domeDropBtn');
-  boundary.setAttribute('aria-pressed',String(domeDelivery.boundary));
-  boundary.textContent=domeDelivery.boundary?'Boundary confirmed':'Confirm boundary';
-  drop.setAttribute('aria-pressed',String(!!domeDelivery.dropFielderId));
-  drop.textContent=domeDelivery.dropFielderId?'Drop: '+pname(domeDelivery.dropFielderId):'Dropped catch';
-}
-function toggleDomeBoundary(){
-  if(!isDomeMatch(active)||active.stage!=='live')return;
-  var st=curState();
-  if(!canAnnotateNextDomeBall(st))return;
-  domeDelivery.boundary=!domeDelivery.boundary;
-  renderDomeDeliveryControls(st);
+function renderDomeDropControl(st){
+  var drop=document.getElementById('domeDropBtn');
+  drop.style.display=isDomeMatch(active)&&!st.closed?'block':'none';
+  if(drop.style.display==='none')return;
+  drop.disabled=!canAnnotateNextDomeBall(st);
+  drop.setAttribute('aria-pressed',String(!!domeDropFielderId));
+  drop.textContent=domeDropFielderId?'Dropped catch: '+pname(domeDropFielderId):'Dropped catch';
 }
 function domeDropPickerHTML(st,m,onSelect){
   var h='<h3>Dropped catch fielder</h3>';
@@ -1702,21 +1722,20 @@ function selectDomeDrop(id){
   if(!isDomeMatch(active)||active.stage!=='live')return;
   var st=curState();
   if(!canAnnotateNextDomeBall(st)||(id&&!fielderChoices(st,'drop').some(function(f){return f.id===id})))return;
-  domeDelivery.dropFielderId=id;
+  domeDropFielderId=id;
   closeModal();
-  renderDomeDeliveryControls(st);
+  renderDomeDropControl(st);
 }
 function pushEv(ev){
   if(isDomeMatch(active)&&ev.t!=='bowler'){
     var st=curState();
     if(!canAnnotateNextDomeBall(st))return;
-    var drop=domeDelivery.dropFielderId;
+    var drop=domeDropFielderId;
     if(drop&&!fielderChoices(st,'drop').some(function(f){return f.id===drop})){
       alert('Choose an eligible dropped catch fielder or clear the drop before scoring.');
       return;
     }
-    var boundary=domeDelivery.boundary?domeBoundaryFor(ev):null;
-    if(boundary)ev.boundary=boundary;
+    setDomeBoundary(ev);
     setDomeDrop(ev,drop);
     resetDomeDelivery();
   }
@@ -2016,13 +2035,14 @@ function finishMatch(potmId){
   active.potm=potmId;
   active.finished=true;active.stage='done';
   active.completedAt=new Date().toISOString();
-  active.syncState='pending_sync';
+  if(isDomeLocalOnly(active))keepDomeLocal(active);
+  else active.syncState='pending_sync';
   matches.push(JSON.parse(JSON.stringify(active)));
   var done=matches[matches.length-1];
   active=null;save();
   showMatchEnd(done);
   navStack=['home'];go('end');
-  syncAll(false);
+  if(!isDomeLocalOnly(done))syncAll(false);
 }
 function showMatchEnd(m){
   document.getElementById('resultText').textContent=m.result;
@@ -2040,11 +2060,13 @@ function matchSummaryHTML(m,withCards){
     h+='<tr><td>'+esc(nameOf(m,x.id))+(m.potm===x.id?' ⭐':'')+'</td><td class="r">'+x.r.bat+'</td><td class="r">'+x.r.bowl+'</td><td class="r">'+x.r.fieldXP+'</td><td class="r"><b>'+(x.r.total>=0?'+':'')+x.r.total+'</b></td></tr>';
   });
   h+='</table><div class="sub" style="margin-top:6px">Includes +20 participation'+(winnerKey(m)?', +5 win bonus (not for the shared player)':'')+
-    (isDomeMatch(m)?'. Local Dome estimate only. A compatible website must confirm official XP during Admin review.':'. This is a local preview; the website re-derives the match and calculates official XP from Match Date.')+'</div></div>';
+    (isDomeMatch(m)?'. Local Dome XP estimate only. Dome sync is disabled in this build.':'. This is a local preview; the website re-derives the match and calculates official XP from Match Date.')+'</div></div>';
   if(withCards)h+=scorecardHTML(m,0)+scorecardHTML(m,1);
   return h;
 }
 function syncBadge(m){
+  if(OFFLINE_QA)return '<span class="syncbadge legacy_local">Local QA only</span>';
+  if(isDomeLocalOnly(m))return '<span class="syncbadge legacy_local">Local only - Dome sync disabled</span>';
   if(m.syncState==='pending_review')return '<span class="syncbadge pending_review">Waiting for Admin review</span>';
   if(m.syncState==='correction_pending')return '<span class="syncbadge correction_pending">Correction waiting for Admin review</span>';
   if(m.syncState==='uploading')return '<span class="syncbadge uploading">Uploading...</span>';
@@ -2086,7 +2108,7 @@ function renderScore(st){
   }).join('')||'<span class="sub">—</span>';
   var lateBtn=document.getElementById('latePlayersLiveBtn');
   if(lateBtn)lateBtn.style.display=(canAddLatePlayers()&&lateCandidates().length)?'block':'none';
-  renderDomeDeliveryControls(st);
+  renderDomeDropControl(st);
 }
 function openMatchMenu(){
   showModal('<h3>Match options</h3>'+
@@ -2145,6 +2167,7 @@ function scorecardHTML(m,ix){
 /* ================= HISTORY & MATCH VIEW ================= */
 function renderHistory(){
   var el=document.getElementById('historyList');
+  if(OFFLINE_QA)document.getElementById('btnSyncNow').style.display='none';
   document.getElementById('btnSyncNow').textContent=syncing?'⇅ Syncing…':'⇅ Sync now';
   if(!matches.length){el.innerHTML='<div class="emptymsg">No matches yet.<br>Go play some cricket! 🏏</div>';return}
   el.innerHTML=matches.slice().reverse().map(function(m){
@@ -2182,6 +2205,9 @@ function openEditor(id){editingMatchId=id;go('editor')}
 function renderEditor(){
   var m=findMatch(editingMatchId);
   if(!m){goBack();return}
+  document.getElementById('editorSyncNote').textContent=OFFLINE_QA||isDomeLocalOnly(m)
+    ? 'Tap any ball to change it. Edits stay on this phone.'
+    : 'Tap any ball to change it. Edited matches re-upload to the website on next sync.';
   var h='';
   for(var ix=0;ix<m.innings.length;ix++){
     var v=getView(m,ix);
@@ -2246,9 +2272,6 @@ function editBall(ix,evIdx){
   var m=findMatch(editingMatchId),ev=m.innings[ix].events[evIdx];
   var h='<h3>Edit this ball</h3>';
   if(isDomeMatch(m)){
-    var possible=domeBoundaryFor(ev);
-    if(possible)h+='<button class="pick" onclick="edToggleDomeBoundary()">'+
-      (ev.boundary===possible?'Clear confirmed ':'Confirm genuine ')+possible+'</button>';
     var drop=ev.fieldingEvents&&ev.fieldingEvents[0];
     h+='<button class="pick" onclick="edOpenDomeDrop()">'+
       (drop?'Dropped catch: '+esc(nameOf(m,drop.fielderId)):'Add dropped catch')+'</button>';
@@ -2258,15 +2281,6 @@ function editBall(ix,evIdx){
   '<button class="pick" onclick="edInsertBefore()">➕ Insert a ball before this one</button>'+
   '<button class="pick" style="color:#ef4444" onclick="edDelete()">🗑 Delete this ball</button></div>';
   showModal(h);
-}
-function edToggleDomeBoundary(){
-  var m=findMatch(editingMatchId);
-  if(!isDomeMatch(m)||!edCtx||edCtx.mode!=='edit')return;
-  var ev=m.innings[edCtx.ix].events[edCtx.evIdx],possible=domeBoundaryFor(ev);
-  if(!possible)return;
-  if(ev.boundary===possible)delete ev.boundary;
-  else ev.boundary=possible;
-  closeModal();editorRefresh(m);
 }
 function edOpenDomeDrop(){
   var m=findMatch(editingMatchId);
@@ -2474,9 +2488,9 @@ function edApply(ev){
   if(isDomeMatch(m)){
     var old=evs[edCtx.evIdx];
     ev.ts=(old&&(old.ts||m.startedAt||m.date))||new Date().toISOString();
+    setDomeBoundary(ev);
     if(edCtx.mode==='edit'){
-      // These annotations describe the same delivery, not a newly inserted ball.
-      if(old.boundary&&old.boundary===domeBoundaryFor(ev))ev.boundary=old.boundary;
+      // The drop describes the same delivery, not a newly inserted ball.
       if(old.fieldingEvents)ev.fieldingEvents=old.fieldingEvents;
     }
   }
@@ -2548,6 +2562,10 @@ function renderStats(){
 /* ================= SETTINGS ================= */
 function renderSettings(){
   var el=document.getElementById('settingsBody');
+  if(OFFLINE_QA){
+    el.innerHTML='<div class="card"><b>Offline QA</b><div class="sub">Sync is disabled. QA matches stay on this phone.</div></div>';
+    return;
+  }
   var pending=pendingMatches().length;
   var h='<div class="card">';
   h+='<label class="fld" style="margin-top:0">Website</label>';
@@ -2604,7 +2622,7 @@ load();
 renderHome();
 var skipAutoSyncOnce=localStorage.getItem('gla_skip_auto_sync_once')==='1';
 if(skipAutoSyncOnce)localStorage.removeItem('gla_skip_auto_sync_once');
-if(settings.accessToken&&pendingMatches().length&&!skipAutoSyncOnce){setTimeout(function(){syncAll(false)},1500)}
+if(!OFFLINE_QA&&settings.accessToken&&pendingMatches().length&&!skipAutoSyncOnce){setTimeout(function(){syncAll(false)},1500)}
 </script>
 </body>
 </html>

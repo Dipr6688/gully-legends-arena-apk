@@ -331,7 +331,7 @@ assert.strictEqual(context.pickState.a, "B", "reused team preset must remain edi
 context.setTeam("a", "A");
 
 elements.get("matchNameInput").value = "New Reused Match";
-elements.get("venueInput").value = "CZU Gully Arena";
+elements.get("venueInput").value = "open-field";
 elements.get("teamAName").value = "Team A";
 elements.get("teamBName").value = "Team B";
 elements.get("oversInput").value = "8";
