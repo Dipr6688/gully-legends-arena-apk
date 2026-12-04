@@ -186,7 +186,7 @@ test("venue setup defaults to The Dome, persists it through reload and completio
   assert.equal(saved.venueId, "indoor-dome");
   assert.equal(assertParity(loaded.ctx, saved).converted.indoorScoringVersion, 1);
   assert.equal(saved.syncState, "legacy_local");
-  assert.match(loaded.ctx.matchSummaryHTML(saved, false), /Dome sync is disabled in this build/);
+  assert.match(loaded.ctx.matchSummaryHTML(saved, false), /onclick="requestDomeSync\(\d+\)">Review &amp; sync this Dome match/);
   assert.equal(loaded.ctx.pendingMatches().length, 0);
   loaded.ctx.prepareMatchSetup(loaded.ctx.previousSetupTemplate());
   assert.equal(loaded.el("venueInput").value, "indoor-dome");
@@ -222,25 +222,134 @@ test("saved Dome matches never re-enter the queue on reload or editing", async (
   const storage = new Map([["gla_matches", JSON.stringify([saved])]]);
   const { ctx } = app(storage);
   const local = ctx.matches[0];
-  assert.equal(local.syncState, "legacy_local");
+  assert.equal(local.syncState, "pending_sync");
   ctx.editingMatchId = local.id;
   ctx.setPotm("chaitanya-2");
-  assert.equal(ctx.matches[0].syncState, "legacy_local");
+  assert.equal(ctx.matches[0].syncState, "pending_sync");
   assert.equal(ctx.matches[0].syncVersion, saved.lastUploadedSyncVersion + 1);
   assert.deepEqual(plain(ctx.matches[0].innings), saved.innings);
   assert.equal(await ctx.syncMatch(local), false);
   assert.equal(ctx.pendingMatches().length, 0);
 });
 
-test("Dome upload is blocked before fetch, even through the raw app-sync client", async () => {
+test("incomplete and unsupported Dome contracts stay local instead of uploading as Open Field", async () => {
   const { ctx } = app();
   ctx.fetch = () => assert.fail("Dome data reached fetch");
   for (const payload of [
     { venueId: "indoor-dome" }, { venue: "The Dome" }, { indoorScoringVersion: 1 },
+    { venueId: "indoor-dome", indoorScoringVersion: 2 },
   ]) {
     const response = await ctx.api("/api/app-sync/match", payload, "test-only");
-    assert.equal(response.j.code, "dome_local_only");
+    assert.equal(response.j.code, "unsupported_dome_scoring");
+    assert.equal(ctx.canConfirmDomeSync({ ...payload, finished: true, syncState: "legacy_local" }), false);
   }
+});
+
+function installReviewFixture(ctx) {
+  const rows = new Map(), attempts = [];
+  let loseNextResponse = false;
+  ctx.settings.accessToken = "fixture-user-token";
+  ctx.fetch = async (url, opts) => {
+    assert.equal(url, "/api/app-sync/match");
+    assert.equal(opts.method, "POST");
+    assert.equal(opts.headers.Authorization, "Bearer fixture-user-token");
+    const body = JSON.parse(opts.body);
+    attempts.push(body);
+    assert(website.isAppSyncMatchPayload(body));
+    const assembly = website.assemblePendingImportMatch({ payload: body, indoorEnabled: true });
+    assert(assembly.ok, JSON.stringify(assembly.validationResult.errors));
+    assert(!["xp", "xpBreakdown", "xpRuleVersion", "awardedXP", "playerOfMatchId", "finalisedPlayerRecords"].some(key => key in body));
+    const existing = rows.get(body.offlineMatchId);
+    const row = {
+      ok: true, importId: existing?.importId ?? "local-import-" + (rows.size+1),
+      reviewStatus: existing?.reviewStatus === "finalised" ? "correction_pending" : "pending_review",
+      syncVersion: body.syncVersion,
+    };
+    const result = existing && existing.syncVersion >= body.syncVersion ? existing : row;
+    rows.set(body.offlineMatchId, result);
+    if (loseNextResponse) { loseNextResponse = false; throw new Error("local test: response lost after server receipt"); }
+    return { status: 200, json: async () => result };
+  };
+  return { rows, attempts, loseResponse() { loseNextResponse = true; } };
+}
+
+test("an explicit confirmation sends one saved Dome match to Pending Review with unchanged delivery evidence", async () => {
+  const old = { ...match({ first: [
+    bowler(B[0]), run(4, { boundary:"four" }),
+    run(6, { boundary:"six", fieldingEvents:drop(B[1]) }),
+    ...Array.from({ length:4 }, () => run()),
+  ] }), syncState:"legacy_local", result:"Team A won" };
+  const second = { ...match(), id:2, offlineMatchId:"apk-dome-other", syncState:"pending_sync" };
+  const saved = new Map([["gla_matches", JSON.stringify([old,second])]]);
+  const a = app(saved), { ctx } = a;
+  const fixture = installReviewFixture(ctx);
+  ctx.viewMatch(1);
+  assert.match(a.el("matchViewBody").innerHTML,/requestDomeSync\(1\)/);
+  ctx.requestDomeSync(1);
+  assert.match(a.el("modal").innerHTML,/Only this match will upload/);
+  assert.match(a.el("modal").innerHTML,/confirmDomeSync\(1,1\)/);
+  ctx.closeModal();
+  assert.equal(fixture.attempts.length,0);
+  assert.equal(ctx.pendingMatches().length,0);
+  assert.equal(await ctx.syncMatch(ctx.matches[0]),false);
+  assert.equal(ctx.confirmDomeSync(1,0),undefined);
+  const upload = ctx.confirmDomeSync(1,1);
+  assert.equal(ctx.confirmDomeSync(1,1),undefined);
+  assert.equal(await upload,true);
+  assert.equal(fixture.attempts.length,1);
+  const body = fixture.attempts[0];
+  assert.deepEqual([body.offlineMatchId,body.syncVersion,body.venueId,body.indoorScoringVersion],
+    [old.offlineMatchId,old.syncVersion,"indoor-dome",1]);
+  assert.deepEqual(body.inningsAEvents.slice(0,2).map(event=>event.boundary),["four","six"]);
+  assert.deepEqual(body.inningsAEvents[1].fieldingEvents,drop(B[1]));
+  assert.deepEqual(plain(ctx.matches[0].innings),old.innings);
+  assert.equal(fixture.rows.size,1);
+  assert.equal(ctx.matches[0].syncState,"pending_review");
+  assert.equal(ctx.matches[1].syncState,"pending_sync");
+  assert.match(a.el("matchViewBody").innerHTML,/Waiting for Admin review/);
+  assert.doesNotMatch(a.el("matchViewBody").innerHTML,/requestDomeSync\(1\)/);
+  const reopened = app(saved).ctx;
+  assert.equal(reopened.matches[0].syncState,"pending_review");
+  assert.equal(reopened.matches[0].importId,fixture.rows.get(old.offlineMatchId).importId);
+  assert.equal(reopened.pendingMatches().length,0);
+});
+
+test("a lost response retries the same Dome ID and version; later edits send a new revision", async () => {
+  const a = app(), { ctx } = a;
+  const m = { ...match(), syncState:"legacy_local" };
+  ctx.matches = [m];
+  const fixture = installReviewFixture(ctx);
+  fixture.loseResponse();
+  assert.equal(await ctx.confirmDomeSync(1,1),false);
+  assert.equal(m.syncState,"sync_failed");
+  assert.equal(m.lastAttemptedSyncVersion,1);
+  assert.equal(await ctx.confirmDomeSync(1,1),true);
+  assert.deepEqual(fixture.attempts[0],fixture.attempts[1]);
+  assert.equal(fixture.rows.size,1);
+  const before = m.importId;
+  fixture.rows.get(m.offlineMatchId).reviewStatus="finalised";
+  ctx.markMatchChangedForSync(m);
+  assert.equal(m.syncVersion,2);
+  assert.equal(ctx.pendingMatches().length,0);
+  assert.equal(await ctx.confirmDomeSync(1,2),true);
+  assert.equal(m.syncState,"correction_pending");
+  assert.equal(fixture.rows.size,1);
+  assert.equal(m.importId,before);
+});
+
+test("editing after an interrupted Dome upload advances the version on reload without automatic sync", () => {
+  const m = { ...match(), syncState:"uploading", lastAttemptedSyncVersion:1 };
+  const old = { ...match(), id:2, syncState:"legacy_local", venue:"The Dome" };
+  delete old.venueId;
+  delete old.indoorScoringVersion;
+  const { ctx } = app(new Map([["gla_matches",JSON.stringify([m,old])]]));
+  assert.equal(ctx.matches[0].syncState,"sync_failed");
+  assert.deepEqual(plain(ctx.matches[0].innings),m.innings);
+  ctx.markMatchChangedForSync(ctx.matches[0]);
+  assert.equal(ctx.matches[0].syncVersion,2);
+  assert.equal(ctx.matches[1].venue,"The Dome");
+  assert.equal(ctx.canConfirmDomeSync(ctx.matches[1]),false);
+  assert.equal(ctx.pendingMatches().length,0);
 });
 
 test("manual sync uploads only Open Field and leaves a Dome record out of the queue", async () => {

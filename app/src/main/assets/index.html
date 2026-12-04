@@ -342,7 +342,7 @@ var OFFLINE_QA=location.host==='appassets.androidplatform.net';
 var ALLOW_SERVER_EDIT=false;
 var DOME_SCORING_VERSION=1;
 function isDomeMatch(m){return !!m&&m.venueId==='indoor-dome'&&m.indoorScoringVersion===DOME_SCORING_VERSION}
-function isDomeLocalOnly(m){
+function hasDomeScoring(m){
   return !!m&&(m.venueId==='indoor-dome'||m.venue==='The Dome'||m.indoorScoringVersion!=null);
 }
 var ROSTER_FALLBACK=[{"id":"aninda","name":"Aninda","cardTitle":"Rulebook Rambo","role":"Balanced All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"arunabha","name":"Arunabha","cardTitle":"Turbo Technician","role":"Pace All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"atripan","name":"Atripan","cardTitle":"Smiling Sniper","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"biplab","name":"Biplab","cardTitle":"Nerve Ninja","role":"Mystery-Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipanjan","name":"Dipanjan","cardTitle":"Cutter Commander","role":"Seam All-Rounder","accentColor":"#32c8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"gaurav","name":"Gaurav","cardTitle":"Slow Poison","role":"Spin All-Rounder","accentColor":"#1fe0ba","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"madhab","name":"Madhab","cardTitle":"Sweep Samurai","role":"Pace All-Rounder","accentColor":"#3f8cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"rohit","name":"Rohit","cardTitle":"Skidball Sheriff","role":"Fast-Bowling All-Rounder","accentColor":"#ff3636","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"soman","name":"Soman","cardTitle":"Apex Crusher","role":"Power All-Rounder","accentColor":"#52a8ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"utpal","name":"Utpal","cardTitle":"Tempo Tactician","role":"Adaptive All-Rounder","accentColor":"#d858ff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"jogindar","name":"Jogi","cardTitle":"Loopy Loyalist","role":"Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"badhan","name":"Badhan","cardTitle":"Quiet Quake","role":"Spin All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"debraj","name":"Debraj","cardTitle":"Steady Sentinel","role":"Spin All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dipayan","name":"Dipayan","cardTitle":"Dipayan the Destroyer","role":"Tactical All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dheeraj","name":"Dheeraj","cardTitle":"Surgical Chase Master","role":"Leg-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"saurav","name":"Saurav","cardTitle":"Zen Sixsmith","role":"Batting All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"naim","name":"Naeem","cardTitle":"Calm Cannon","role":"Power All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"chaitanya","name":"Chaitanya","cardTitle":"Steady Storm","role":"Utility All-Rounder","accentColor":"#ff7a18","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"amrit","name":"Amrit","cardTitle":"Looper Legend","role":"Support-Spin All-Rounder","accentColor":"#ffd21c","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"pritvi","name":"PritVi","cardTitle":"Precision Pacer","role":"Seam All-Rounder","accentColor":"#b24cff","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"dileep","name":"Dileep","cardTitle":"SEAM MAESTRO","role":"SEAM ALL-ROUNDER","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}},{"id":"suprateem","name":"Suprateem","cardTitle":"Style Striker","role":"Batting All-Rounder","accentColor":"#9cff24","level":0,"xp":0,"ratings":{"batting":0,"bowling":0,"fielding":0},"stats":{"matches":0,"runs":0,"wickets":0,"catches":0,"runOuts":0,"hatTricks":0}}];
@@ -364,7 +364,7 @@ function reconcileRoster(list){
   });
   return out;
 }
-var navStack=['home']; var modalDismissable=true; var editingMatchId=null; var syncing=false;
+var navStack=['home']; var modalDismissable=true; var editingMatchId=null; var viewingMatchId=null; var syncing=false;
 
 function makeOfflineMatchId(prefix){
   try{
@@ -405,7 +405,7 @@ function normalizeSyncState(state,hasOfflineId,isFinished,isActive){
   if(state==='pending')return 'pending_sync';
   if(state==='failed')return 'sync_failed';
   if(state==='synced')return 'pending_review';
-  if(state==='pending_sync'||state==='uploading'||state==='pending_review'||state==='correction_pending'||state==='sync_failed'||state==='legacy_local')return state;
+  if(state==='pending_sync'||state==='uploading'||state==='pending_review'||state==='correction_pending'||state==='sync_failed'||state==='legacy_local'||state==='finalised'||state==='rejected')return state;
   return isFinished?'pending_sync':'pending_sync';
 }
 function migrateMatchShape(m,isActive){
@@ -423,18 +423,16 @@ function migrateMatchShape(m,isActive){
   ensureRosterTransitions(m);
   m.syncState=normalizeSyncState(m.syncState,hadOfflineId,!!m.finished,!!isActive);
   if(!hadOfflineId&&m.finished&&!isActive)m.syncMsg='Legacy local match. Open and edit it if you deliberately want to upload a new review copy.';
-  if(isDomeLocalOnly(m))keepDomeLocal(m);
+  if(hasDomeScoring(m)&&m.syncState==='uploading'){
+    m.syncState='sync_failed';m.syncMsg='Upload interrupted. Review this match before retrying.';
+  }
   return m;
-}
-function keepDomeLocal(m){
-  // v1.4.2 already understands this as a non-queued state.
-  m.syncState='legacy_local';
-  m.syncMsg='';
 }
 function markMatchChangedForSync(m){
   if(!m)return;
-  if(m.lastUploadedSyncVersion&&m.syncVersion<=m.lastUploadedSyncVersion)m.syncVersion=m.lastUploadedSyncVersion+1;
-  if(isDomeLocalOnly(m)){keepDomeLocal(m);return}
+  // An interrupted upload may already be stored. Only a subsequent edit needs a newer version.
+  var lastSent=Math.max(m.lastUploadedSyncVersion||0,hasDomeScoring(m)?m.lastAttemptedSyncVersion||0:0);
+  if(lastSent&&m.syncVersion<=lastSent)m.syncVersion=lastSent+1;
   m.syncState='pending_sync';
   m.syncMsg='';
 }
@@ -980,7 +978,7 @@ function apiUrl(path){
   return settings.server+path;
 }
 function describeApiError(res,fallback){
-  if(res&&res.j&&(res.j.code==='offline_qa'||res.j.code==='dome_local_only'))return res.j.message;
+  if(res&&res.j&&(res.j.code==='offline_qa'||res.j.code==='unsupported_dome_scoring'))return res.j.message;
   if(!res||res.status===0)return 'Network request failed. Check signal/Wi-Fi and try again.';
   if(res.status===401||res.status===403)return 'Admin ID or password was not accepted.';
   if(res.status===404)return 'Website API endpoint was not found. The app may need an update.';
@@ -989,8 +987,8 @@ function describeApiError(res,fallback){
 }
 function api(path,body,token){
   if(OFFLINE_QA)return Promise.resolve({status:403,j:{ok:false,code:'offline_qa',message:'Sync is disabled in this QA build.'}});
-  if(path==='/api/app-sync/match'&&isDomeLocalOnly(body)){
-    return Promise.resolve({status:403,j:{ok:false,code:'dome_local_only',message:'Dome matches stay on this phone.'}});
+  if(path==='/api/app-sync/match'&&hasDomeScoring(body)&&!isDomeMatch(body)){
+    return Promise.resolve({status:400,j:{ok:false,code:'unsupported_dome_scoring',message:'This Dome match has an unsupported scoring version and was not uploaded.'}});
   }
   var opts={method:body?'POST':'GET',headers:{'Content-Type':'application/json'}};
   if(token)opts.headers['Authorization']='Bearer '+token;
@@ -1034,8 +1032,9 @@ function fetchRoster(){
     return false;
   }).catch(function(){return false});
 }
-function syncMatch(m){
-  if(OFFLINE_QA||isDomeLocalOnly(m))return Promise.resolve(false);
+function syncMatch(m,confirmedDomeVersion){
+  var dome=hasDomeScoring(m);
+  if(OFFLINE_QA||(dome&&(!canConfirmDomeSync(m)||confirmedDomeVersion!==m.syncVersion)))return Promise.resolve(false);
   var payload;
   try{payload=convertMatch(m)}catch(e){
     m.syncState='sync_failed';
@@ -1043,39 +1042,77 @@ function syncMatch(m){
     save();
     return Promise.resolve(false);
   }
+  if(dome)m.lastAttemptedSyncVersion=payload.syncVersion;
   m.syncState='uploading';m.syncMsg='Uploading for Admin review...';save();
   function post(){return api('/api/app-sync/match',payload,settings.accessToken)}
   return post().then(function(res){
     if(res.status===401){
       return doRefresh().then(function(ok){
-        if(!ok){m.syncState='sync_failed';m.syncMsg='Login expired - log in again in Settings';save();return false}
+        if(!ok)return failUpload('Login expired - log in again in Settings');
         return post().then(handle);
       });
     }
     return handle(res);
   }).catch(function(){
-    m.syncState='pending_sync';m.syncMsg='Offline - waiting to sync';save();
+    if(isCurrentUpload()){
+      m.syncState='pending_sync';m.syncMsg='Offline - waiting to sync';save();
+    }
     return false;
   });
+  function isCurrentUpload(){return !dome||m.syncVersion===payload.syncVersion}
+  function failUpload(message){
+    if(isCurrentUpload()){m.syncState='sync_failed';m.syncMsg=message;save()}
+    return false;
+  }
   function handle(res){
     if(res===false)return false;
     if(res.j&&res.j.ok){
-      m.syncState=res.j.reviewStatus||'pending_review';
-      m.syncMsg=res.j.reviewStatus==='correction_pending'?'Correction waiting for Admin review':'Waiting for Admin review';
       m.importId=res.j.importId||m.importId||null;
-      m.lastUploadedSyncVersion=res.j.syncVersion||m.syncVersion||m.lastUploadedSyncVersion||0;
+      m.lastUploadedSyncVersion=Math.max(res.j.syncVersion||payload.syncVersion,m.lastUploadedSyncVersion||0);
+      if(isCurrentUpload()){
+        m.syncState=res.j.reviewStatus||'pending_review';
+        m.syncMsg=res.j.reviewStatus==='correction_pending'?'Correction waiting for Admin review':'Waiting for Admin review';
+      }
       save();
       return true;
     }
-    m.syncState='sync_failed';
-    m.syncMsg=(res.j&&res.j.message)||('Sync error '+res.status);
-    save();
-    return false;
+    if(dome&&res.status===202&&res.j&&res.j.importId){
+      m.importId=res.j.importId;
+      save();
+      return failUpload('The website received this match, but validation needs attention in Admin Pending Review.');
+    }
+    return failUpload(dome?describeApiError(res,'Could not upload this match'):
+      (res.j&&res.j.message)||('Sync error '+res.status));
   }
 }
+function canConfirmDomeSync(m){
+  return !!m&&m.finished===true&&isDomeMatch(m)&&
+    (m.syncState==='legacy_local'||m.syncState==='pending_sync'||m.syncState==='sync_failed');
+}
 function pendingMatches(){
-  return matches.filter(function(m){return !isDomeLocalOnly(m)&&(m.syncState==='pending_sync'||m.syncState==='sync_failed')});
-}function syncAll(manual){
+  return matches.filter(function(m){return !hasDomeScoring(m)&&(m.syncState==='pending_sync'||m.syncState==='sync_failed')});
+}
+function requestDomeSync(id){
+  var m=findMatch(id);
+  if(OFFLINE_QA||syncing||!canConfirmDomeSync(m))return;
+  if(!settings.accessToken){alert('Log in first - open Sync & Settings.');return}
+  var h='<h3>Send this Dome match for Admin review?</h3>'+
+    '<div class="sub">'+esc(m.matchName||'The Dome')+' · '+esc(m.matchDate||pragueMatchDateFromTimestamp(m.startedAt||m.date)||'')+'</div>'+
+    '<p class="sub">Only this match will upload. The website Admin confirms the official result and XP.</p>'+
+    '<button class="pick gold" onclick="confirmDomeSync('+Number(m.id)+','+Number(m.syncVersion)+')">Send for Admin review</button>'+
+    '<button class="pick" onclick="closeModal()">Cancel</button>';
+  showModal(h);
+}
+function confirmDomeSync(id,version){
+  closeModal();
+  var m=findMatch(id);
+  if(OFFLINE_QA||syncing||!settings.accessToken||!canConfirmDomeSync(m)||version!==m.syncVersion)return;
+  syncing=true;
+  var upload=syncMatch(m,version);
+  refreshUI();
+  return upload.finally(function(){syncing=false;refreshUI()});
+}
+function syncAll(manual){
   if(OFFLINE_QA||syncing)return;
   if(!settings.accessToken){
     if(manual)alert('Log in first — open Sync & Settings.');
@@ -1093,7 +1130,7 @@ function pendingMatches(){
     refreshUI();
     if(manual){
       var left=pendingMatches().length;
-      alert(left===0?'All available matches are uploaded for Admin review.':(left+' match(es) still waiting to sync - see History for details.'));
+      alert(left===0?'No Open Field matches are waiting to sync.':(left+' Open Field match(es) still waiting to sync - see History for details.'));
     }
   }).catch(function(){syncing=false;refreshUI()});
 }
@@ -1111,6 +1148,8 @@ function show(id){
   if(id==='roster')renderRoster();
   if(id==='setup')renderSetup();
   if(id==='history')renderHistory();
+  if(id==='matchview')renderMatchView();
+  if(id==='end'&&matches.length)showMatchEnd(matches[matches.length-1]);
   if(id==='stats')renderStats();
   if(id==='score')renderScore();
   if(id==='editor')renderEditor();
@@ -1147,6 +1186,7 @@ function renderHome(){
   if(syncing)line='⇅ Syncing with gullylegends.eu…';
   else if(!settings.accessToken)line='Not logged in — matches stay on this phone until you log in.';
   else if(pending)line='⏳ '+pending+' match(es) waiting to sync';
+  else if(matches.some(canConfirmDomeSync))line='Dome matches waiting for your confirmation in History.';
   else line='✔ In sync with gullylegends.eu';
   document.getElementById('homeSyncLine').textContent=line;
 }
@@ -2035,14 +2075,12 @@ function finishMatch(potmId){
   active.potm=potmId;
   active.finished=true;active.stage='done';
   active.completedAt=new Date().toISOString();
-  if(isDomeLocalOnly(active))keepDomeLocal(active);
-  else active.syncState='pending_sync';
+  active.syncState=hasDomeScoring(active)?'legacy_local':'pending_sync';
   matches.push(JSON.parse(JSON.stringify(active)));
   var done=matches[matches.length-1];
   active=null;save();
-  showMatchEnd(done);
   navStack=['home'];go('end');
-  if(!isDomeLocalOnly(done))syncAll(false);
+  if(!hasDomeScoring(done))syncAll(false);
 }
 function showMatchEnd(m){
   document.getElementById('resultText').textContent=m.result;
@@ -2060,17 +2098,24 @@ function matchSummaryHTML(m,withCards){
     h+='<tr><td>'+esc(nameOf(m,x.id))+(m.potm===x.id?' ⭐':'')+'</td><td class="r">'+x.r.bat+'</td><td class="r">'+x.r.bowl+'</td><td class="r">'+x.r.fieldXP+'</td><td class="r"><b>'+(x.r.total>=0?'+':'')+x.r.total+'</b></td></tr>';
   });
   h+='</table><div class="sub" style="margin-top:6px">Includes +20 participation'+(winnerKey(m)?', +5 win bonus (not for the shared player)':'')+
-    (isDomeMatch(m)?'. Local Dome XP estimate only. Dome sync is disabled in this build.':'. This is a local preview; the website re-derives the match and calculates official XP from Match Date.')+'</div></div>';
+    (isDomeMatch(m)?'. Local Dome XP estimate only. The website calculates official XP during Admin finalisation.':'. This is a local preview; the website re-derives the match and calculates official XP from Match Date.')+'</div></div>';
+  if(!OFFLINE_QA&&canConfirmDomeSync(m)){
+    if(m.syncMsg)h+='<div class="sub">'+esc(m.syncMsg)+'</div>';
+    h+='<button type="button" class="btn gold" '+(syncing?'disabled':'')+' onclick="requestDomeSync('+Number(m.id)+')">Review &amp; sync this Dome match</button>';
+  }
   if(withCards)h+=scorecardHTML(m,0)+scorecardHTML(m,1);
   return h;
 }
 function syncBadge(m){
   if(OFFLINE_QA)return '<span class="syncbadge legacy_local">Local QA only</span>';
-  if(isDomeLocalOnly(m))return '<span class="syncbadge legacy_local">Local only - Dome sync disabled</span>';
+  if(hasDomeScoring(m)&&!isDomeMatch(m))return '<span class="syncbadge legacy_local">Local only - unsupported Dome scoring version</span>';
+  if(m.syncState==='finalised')return '<span class="syncbadge pending_review">Finalised on website</span>';
+  if(m.syncState==='rejected')return '<span class="syncbadge legacy_local">Rejected by Admin</span>';
   if(m.syncState==='pending_review')return '<span class="syncbadge pending_review">Waiting for Admin review</span>';
   if(m.syncState==='correction_pending')return '<span class="syncbadge correction_pending">Correction waiting for Admin review</span>';
   if(m.syncState==='uploading')return '<span class="syncbadge uploading">Uploading...</span>';
   if(m.syncState==='sync_failed')return '<span class="syncbadge sync_failed">Sync failed</span>';
+  if(canConfirmDomeSync(m))return '<span class="syncbadge legacy_local">Awaiting your sync confirmation</span>';
   if(m.syncState==='legacy_local')return '<span class="syncbadge legacy_local">Legacy local</span>';
   return '<span class="syncbadge pending_sync">Waiting to sync</span>';
 }
@@ -2185,15 +2230,15 @@ function renderHistory(){
   }).join('');
 }
 function findMatch(id){return matches.find(function(x){return x.id===id})}
-function viewMatch(id){
-  var m=findMatch(id);if(!m)return;
+function viewMatch(id){if(findMatch(id)){viewingMatchId=id;go('matchview')}}
+function renderMatchView(){
+  var m=findMatch(viewingMatchId);if(!m)return;
   var h='<div class="resultbanner"><div class="big">'+esc(m.result)+demoBadge(m)+'</div><div class="sub">'+esc(m.matchName||'')+' · '+esc(m.venue||'')+'</div></div>';
   h+=matchSummaryHTML(m,true);
   h+='<button class="btn gold" onclick="openEditor('+m.id+')">✏️ Edit match (ball-by-ball)</button>';
   h+='<button class="btn red" onclick="deleteMatch('+m.id+')">🗑 Delete from this phone</button>';
   if(m.syncState==='pending_review'||m.syncState==='correction_pending')h+='<div class="sub" style="text-align:center;margin-bottom:10px">Deleting here does NOT delete the Admin review copy.</div>';
   document.getElementById('matchViewBody').innerHTML=h;
-  go('matchview');
 }
 function deleteMatch(id){
   if(!confirm('Delete this match from the phone?'))return;
@@ -2205,8 +2250,9 @@ function openEditor(id){editingMatchId=id;go('editor')}
 function renderEditor(){
   var m=findMatch(editingMatchId);
   if(!m){goBack();return}
-  document.getElementById('editorSyncNote').textContent=OFFLINE_QA||isDomeLocalOnly(m)
+  document.getElementById('editorSyncNote').textContent=OFFLINE_QA||(hasDomeScoring(m)&&!isDomeMatch(m))
     ? 'Tap any ball to change it. Edits stay on this phone.'
+    : isDomeMatch(m)?'Tap any ball to change it. Review and sync this Dome match from History to send edits.'
     : 'Tap any ball to change it. Edited matches re-upload to the website on next sync.';
   var h='';
   for(var ix=0;ix<m.innings.length;ix++){
@@ -2586,7 +2632,7 @@ function renderSettings(){
   h+='</div>';
   h+='<button class="btn gold" onclick="saveServer();syncAll(true)">⇅ Sync matches now</button>';
   h+='<button class="btn ghost" onclick="saveServer();uiRosterRefresh()">👥 Refresh roster &amp; stats</button>';
-  h+='<div class="sub" style="text-align:center;margin-top:6px">Matches sync automatically after each game whenever the phone is online and logged in.</div>';
+  h+='<div class="sub" style="text-align:center;margin-top:6px">Open Field matches sync automatically when online and logged in. Open each Dome match in History to review and sync it.</div>';
   el.innerHTML=h;
 }
 function saveServer(){

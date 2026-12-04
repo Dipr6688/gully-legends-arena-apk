@@ -67,8 +67,10 @@ assert(!buildGradle.includes('storePassword "'), "Gradle must not hardcode store
 assert(!buildGradle.includes('keyPassword "'), "Gradle must not hardcode keyPassword");
 assert(buildGradle.includes("signing.properties"), "Gradle must read local signing.properties");
 assert(buildGradle.includes("androidx.webkit:webkit:1.16.0"), "AndroidX WebKit dependency is missing");
-assert(buildGradle.includes("versionCode 9"), "versionCode must be incremented to 9");
-assert(buildGradle.includes('versionName "1.4.2"'), "versionName must be 1.4.2");
+assert(buildGradle.includes("versionCode 10"), "versionCode must be 10");
+assert(buildGradle.includes('versionName "1.4.3"'), "versionName must be 1.4.3");
+assert(buildGradle.includes('applicationId "com.gullylegends.arena"'), "the update must retain the official app ID");
+assert(!buildGradle.includes("applicationIdSuffix"), "release preparation must not introduce a separate QA package");
 assert(gradleProperties.includes("android.useAndroidX=true"), "AndroidX must be enabled");
 assert(gitignore.includes("signing.properties"), "signing.properties must be ignored");
 assert(gitignore.includes("*.keystore"), "keystore files must be ignored");
